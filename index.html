@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>دفتر الديون</title>
+<meta name="theme-color" content="#1e3a7b">
+<script>try{var t=localStorage.getItem('debts_theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-96.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1e3a7b; --navy2:#2c5299; --sky:#e8f0fb; --sky2:#d3e2f6;
+  --gold:#c99a3c; --gold2:#e9c977; --cream:#fbf6ec;
+  --green:#1f9d55; --green-bg:#e4f6ec; --red:#d64045; --red-bg:#fde8e9;
+  --text:#1b2540; --muted:#6b7a99; --card:#ffffff; --line:#e3e9f4;
+  --shadow:0 4px 18px rgba(30,58,123,.10);
+  --ink:#1e3a7b; --field:#fbfcfe; --bg2:#f4f8fd; --hint-ink:#7a5a17;
+  --chip-g:#bfe6cf; --chip-r:#f5c3c5; --grid:#e3e9f4; --axis:#b8c3d9;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --sky:#141d33; --sky2:#1c2742; --bg2:#0e1527; --card:#1a2440; --field:#212d4b;
+  --cream:#2a2517; --green:#3ccf7f; --green-bg:#15362a; --red:#ff6b70; --red-bg:#3d1c23;
+  --text:#e8edf7; --muted:#97a3bd; --line:#2b3858; --ink:#b9ccf7; --hint-ink:#e9c977;
+  --chip-g:#1f5a3d; --chip-r:#6a2a31; --grid:#2b3858; --axis:#4a5a80;
+  --shadow:0 4px 18px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+html[data-theme="dark"] header{background:linear-gradient(135deg,#0f1f47 0%,#1a326b 100%)}
+html[data-theme="dark"] #miniBar{background:rgba(15,31,71,.96)}
+html[data-theme="dark"] .chip.active{background:#2c5299;border-color:#2c5299}
+input,select,textarea,button{color:var(--text)}
+.themepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.themepick button{border:2px solid var(--line);background:var(--field);border-radius:12px;padding:10px 4px;font-weight:700;cursor:pointer;font-size:13px}
+.themepick button.sel{border-color:var(--gold);background:var(--cream)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:linear-gradient(180deg,var(--sky) 0%,var(--bg2) 60%);color:var(--text);min-height:100vh;padding-bottom:160px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+
+/* header */
+header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:14px 0 54px;border-bottom:3px solid var(--gold);position:relative}
+header .wrap{display:flex;align-items:center;gap:12px}
+header img{width:50px;height:50px;border-radius:14px;border:2px solid var(--gold2);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{margin:0;font-size:22px;font-weight:800;flex:1}
+header h1 small{display:block;font-size:12px;font-weight:600;color:var(--gold2);margin-top:-2px}
+header h1.greet small{font-size:13px;margin:0 0 -2px}
+.datepill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#home header{padding-bottom:62px}
+.sign{position:absolute;left:18px;bottom:42px;font-family:'Great Vibes',cursive;font-size:24px;color:var(--gold2);direction:ltr;line-height:1;opacity:.95;pointer-events:none}
+/* mini bar on scroll */
+#miniBar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(30,58,123,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-bottom:2px solid var(--gold);transform:translateY(-110%);transition:transform .22s ease;padding-top:env(safe-area-inset-top)}
+#miniBar.show{transform:none}
+#miniBar .wrap{display:flex;align-items:center;gap:10px;height:50px}
+#miniBar img{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--gold2)}
+#miniBar .t{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniBar .mb-back{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0 2px;display:none}
+#miniBar .mb-net{font-size:13px;font-weight:800;direction:ltr;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px}
+.iconbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:40px;height:40px;border-radius:12px;font-size:19px;cursor:pointer;display:grid;place-items:center}
+
+/* summary */
+.summary,.pcard,.setting{position:relative;z-index:2}
+.summary{margin-top:-40px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px;border:1px solid var(--line)}
+.sum-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum-box{border-radius:14px;padding:10px 12px}
+.sum-box .lbl{font-size:13px;font-weight:700}
+.sum-box .val{font-size:19px;font-weight:800;direction:ltr;text-align:right}
+.sum-box.me{background:var(--green-bg);color:var(--green)}
+.sum-box.on{background:var(--red-bg);color:var(--red)}
+.net{margin-top:10px;border-radius:14px;padding:12px;text-align:center;background:var(--cream);border:1.5px dashed var(--gold)}
+.net .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.net .val{font-size:26px;font-weight:800;direction:ltr}
+.net .hint{font-size:13px;font-weight:700}
+.pos{color:var(--green)} .neg{color:var(--red)} .zero{color:var(--muted)}
+
+/* currency blocks */
+.cur{padding:0}
+.cur-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cur-grid div{border-radius:10px;padding:6px 4px;text-align:center}
+.cur-grid .l{font-size:11px;font-weight:700;line-height:1.3}
+.cur-grid .v{font-size:clamp(13px,4.2vw,16px);font-weight:800;direction:ltr;white-space:nowrap;line-height:1.4}
+.cur-grid .me{background:var(--green-bg);color:var(--green)}
+.cur-grid .on{background:var(--red-bg);color:var(--red)}
+.cur-grid .nt{background:var(--cream);border:1.5px dashed var(--gold)}
+.cur-grid .nt .l{color:var(--muted)}
+.cur-grid .u{opacity:.75;font-size:10px}
+.cur-grid .nt .v{font-size:clamp(14px,4.6vw,18px)}
+.cur-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;min-height:24px}
+.cur-hint{font-size:12px;font-weight:700}
+.est{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--sky);font-size:12px;font-weight:700;color:var(--muted)}
+.est b{font-size:15px;font-weight:800;white-space:nowrap}
+.rates{display:grid;gap:8px}
+.rate{display:flex;align-items:center;gap:8px;font-weight:700}
+.rate .s{flex-shrink:0;white-space:nowrap;min-width:78px;color:var(--ink)}
+.rate input{flex:1 1 0;width:0;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--field);font-size:16px;font-weight:800;text-align:center;direction:ltr}
+.rate .u{color:var(--muted);font-size:13px}
+.settle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer}
+.curpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.curpick button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px;font-weight:800;cursor:pointer;font-size:13px;line-height:1.2}
+.curpick button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.curpick button.sel{border-color:var(--gold);background:var(--cream);color:var(--ink)}
+.person .amt b + span{margin-bottom:4px;display:block}
+
+/* currency tabs */
+.ctabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--sky);padding:3px;border-radius:12px;margin-bottom:8px}
+.ctabs button{border:none;background:transparent;border-radius:9px;padding:5px 2px;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;position:relative;line-height:1.3;white-space:nowrap}
+.ctabs button small{font-size:11px;font-weight:600;color:var(--muted);margin-right:4px}
+.ctabs button.sel{background:var(--card);box-shadow:0 2px 8px rgba(30,58,123,.15)}
+.ctabs button.sel small{color:var(--gold)}
+.ctabs .d{position:absolute;top:4px;left:5px;width:6px;height:6px;border-radius:50%}
+.ctabs .d.pos{background:var(--green)}.ctabs .d.neg{background:var(--red)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(30,58,123,.08)}
+.bnav button{border:none;background:none;padding:8px 0 10px;font-weight:700;font-size:12px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bnav button .i{font-size:20px;line-height:1.2;filter:grayscale(1);opacity:.6}
+.bnav button.sel{color:var(--ink)}
+.bnav button.sel .i{filter:none;opacity:1}
+.bnav button.sel::after{content:"";width:22px;height:3px;border-radius:2px;background:var(--gold);margin-top:2px}
+body.hide-nav .bnav{display:none}
+
+/* stats */
+.periods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.dates label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:3px}
+.dates input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--field);font-size:15px}
+.kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.kpi{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:17px;font-weight:800;color:var(--text)}
+.legend{display:flex;gap:16px;font-size:13px;font-weight:700;color:var(--text);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-left:5px}
+.sw-me{background:var(--green)}
+.sw-on{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#f6c9cb 3px 6px)}
+.chartbox{direction:ltr;position:relative;height:240px;overflow-x:auto;overflow-y:hidden}
+.chartbox svg{display:block;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;display:none;z-index:3;border-bottom:2px solid var(--gold);line-height:1.6}
+table.mt{width:100%;border-collapse:collapse;font-size:13px}
+table.mt th{color:var(--muted);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.mt td{padding:8px 4px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.mt td.n{direction:ltr;text-align:right}
+.toprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.toprow:last-child{border-bottom:0}
+.toprow .avatar{width:34px;height:34px;font-size:14px}
+.toprow .nm{flex:1;font-weight:700}
+.toprow .v{font-weight:800;direction:ltr}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px;margin:16px 0 10px}
+.search{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:none}
+.search:focus{border-color:var(--navy2)}
+.sortbtn{flex-shrink:0;width:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;font-weight:800;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0;line-height:1}
+.sortbtn span{color:#c6cfdf;transition:color .15s}
+.sortbtn span.on{color:var(--ink)}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.chip{min-width:44px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:5px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--ink)}
+.chip.g{background:var(--green-bg);color:var(--green);border-color:var(--chip-g)}
+.chip.r{background:var(--red-bg);color:var(--red);border-color:var(--chip-r)}
+.chip.g.active{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.r.active{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* person cards */
+.person{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;border-right:5px solid var(--line);transition:transform .1s}
+.person:active{transform:scale(.98)}
+.person.pos{border-right-color:var(--green)} .person.neg{border-right-color:var(--red)}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0}
+.person .info{flex:1;min-width:0}
+.person .name{font-weight:800;font-size:16px;color:var(--text)}
+.person .sub{font-size:12px;color:var(--muted)}
+.person .amt{text-align:left}
+.person .amt b{display:block;font-size:17px;direction:ltr}
+.person .amt span{font-size:11px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty img{width:90px;opacity:.85;border-radius:20px}
+
+/* fab */
+.fab{white-space:nowrap;position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1e3a7b;border:none;border-radius:30px;padding:14px 26px;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(201,154,60,.45);cursor:pointer;z-index:20}
+
+/* pages */
+.page{display:none}.page.active{display:block}
+.back{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 4px}
+.pcard{margin-top:-40px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px;border:1px solid var(--line)}
+.pcard .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pcard .top .name{font-size:19px;font-weight:800}
+.pcard .top .sub{font-size:13px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btn{border:none;border-radius:14px;padding:12px;font-weight:800;cursor:pointer;font-size:15px}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1e3a7b}
+.btn.light{background:var(--sky);color:var(--ink)}
+.btn.block{width:100%}
+.mini-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mini-actions button{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;font-weight:700;color:var(--ink);cursor:pointer;font-size:13px}
+.tx{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(30,58,123,.06);cursor:pointer}
+.tx .dot{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+.tx.me .dot{background:var(--green-bg);color:var(--green)}
+.tx.on .dot{background:var(--red-bg);color:var(--red)}
+.tx .info{flex:1;min-width:0}
+.tx .note{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .date{font-size:12px;color:var(--muted)}
+.tx .v{font-weight:800;direction:ltr;font-size:15px}
+.tx.me .v{color:var(--green)} .tx.on .v{color:var(--red)}
+.section-title{font-weight:800;color:var(--ink);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
+.section-title::before{content:"";width:5px;height:18px;background:var(--gold);border-radius:3px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,32,66,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 16px 24px;max-height:92vh;overflow:auto;animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 14px;color:var(--ink);font-size:18px;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;background:var(--field)}
+.field input:focus,.field textarea:focus{border-color:var(--navy2)}
+.amount-input{font-size:22px!important;font-weight:800;text-align:center;direction:ltr}
+.typeswitch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.typeswitch button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px;font-weight:800;cursor:pointer;line-height:1.3}
+.typeswitch button small{display:block;font-weight:600;font-size:11px;color:var(--muted)}
+.typeswitch .me.sel{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.typeswitch .on.sel{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.row2{display:flex;gap:8px;margin-top:6px}
+.row2 .btn{flex:1}
+.hintbox{background:var(--cream);border:1px solid var(--gold2);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--hint-ink);margin-bottom:12px}
+
+/* settings */
+.setting{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(30,58,123,.06)}
+.setting h4{margin:0 0 6px;color:var(--ink)}
+.setting p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.off{background:#eef1f6;color:var(--muted)}
+
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--navy);color:#fff;padding:10px 20px;border-radius:14px;font-weight:700;z-index:99;transition:transform .25s;border-bottom:2px solid var(--gold)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.butterfly{color:var(--navy2)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
+
+
+/* print */
+#printArea{display:none}
+@media print{
+  html[data-theme]{--text:#1b2540;--muted:#555;--card:#fff}
+  body{background:#fff;padding:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;padding:20px;font-size:14px}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:10px}
+  #printArea th,#printArea td{border:1px solid #999;padding:6px;text-align:center}
+  #printArea th{background:#e8f0fb}
+}
+</style>
+</head>
+<body>
+
+
+<!-- ===== Home ===== -->
+<div id="home" class="page active">
+  <header>
+    <div class="wrap">
+      <img src="icon-96.png" alt="logo">
+      <h1 class="greet"><small id="greet">مساء الخير</small>دفتر الديون</h1>
+      <div class="datepill" id="todayPill"></div>
+    </div>
+    <div class="sign">Nabil</div>
+  </header>
+  <div class="wrap">
+    <div class="summary">
+            <div id="sumBox"></div>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="🔍 ابحث عن شخص..." oninput="renderHome()">
+      <button class="sortbtn" id="sortBtn" onclick="toggleSort()"></button>
+    </div>
+    <div class="chips" id="curChips">
+      <button class="chip active" data-c="all" onclick="setCurFilter('all')">كل العملات</button>
+      <button class="chip" data-c="DZD" onclick="setCurFilter('DZD')">دج</button>
+      <button class="chip" data-c="USD" onclick="setCurFilter('USD')">$</button>
+      <button class="chip" data-c="EUR" onclick="setCurFilter('EUR')">€</button>
+      <button class="chip" data-c="CNY" onclick="setCurFilter('CNY')">¥</button>
+    </div>
+    <div class="chips" id="stChips">
+      <button class="chip active" data-f="all" onclick="setFilter(this)">الكل</button>
+      <button class="chip g" data-f="pos" onclick="setFilter(this)">مدينون لي</button>
+      <button class="chip r" data-f="neg" onclick="setFilter(this)">أنا مدين لهم</button>
+      <button class="chip" data-f="zero" onclick="setFilter(this)">مُسدَّد ✔</button>
+    </div>
+    <div id="people"></div>
+    <footer>دفتر الديون <span class="butterfly">🦋</span></footer>
+  </div>
+  <button class="fab" onclick="openPersonForm()">＋ إضافة شخص</button>
+</div>
+
+<!-- ===== Person page ===== -->
+<div id="personPage" class="page">
+  <header>
+    <div class="wrap">
+      <button class="back" onclick="backFromPerson()">→</button>
+      <h1 id="ppTitle">الشخص</h1>
+      <button class="iconbtn" onclick="openPersonForm(currentId)" title="تعديل">✏️</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="pcard">
+      <div class="top">
+        <div class="avatar" id="ppAvatar">?</div>
+        <div style="flex:1"><div class="name" id="ppName"></div><div class="sub" id="ppSub"></div></div>
+      </div>
+      <div id="ppBox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn green" onclick="openTxForm('me')">＋ لي عنده</button>
+      <button class="btn red" onclick="openTxForm('on')">＋ له عندي</button>
+    </div>
+    <div class="mini-actions">
+      <button onclick="sharePerson()">💬 واتساب</button>
+      <button onclick="callPerson()">📞 اتصال</button>
+      <button onclick="printPerson()">🖨 طباعة كشف</button>
+    </div>
+
+    <div class="section-title">سجل المعاملات</div>
+    <div id="txList"></div>
+  </div>
+</div>
+
+<!-- ===== Stats page ===== -->
+<div id="statsPage" class="page">
+  <header>
+    <div class="wrap">
+      <img src="icon-96.png" alt="logo">
+      <h1>الإحصائيات<small>ديونك حسب الشهر والفترة</small></h1>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="summary">
+      <div class="section-title" style="margin-top:0">📅 الفترة</div>
+      <div class="periods" id="periodChips">
+        <button class="chip" data-p="month" onclick="setPeriod('month')">هذا الشهر</button>
+        <button class="chip" data-p="last" onclick="setPeriod('last')">الشهر الماضي</button>
+        <button class="chip" data-p="3m" onclick="setPeriod('3m')">آخر 3 أشهر</button>
+        <button class="chip" data-p="6m" onclick="setPeriod('6m')">آخر 6 أشهر</button>
+        <button class="chip" data-p="year" onclick="setPeriod('year')">هذه السنة</button>
+        <button class="chip" data-p="all" onclick="setPeriod('all')">الكل</button>
+      </div>
+      <div class="dates">
+        <div><label>من</label><input type="date" id="stFrom" onchange="customPeriod()"></div>
+        <div><label>إلى</label><input type="date" id="stTo" onchange="customPeriod()"></div>
+      </div>
+    </div>
+
+    <div class="summary" style="margin-top:12px">
+      <div id="stTabs"></div>
+      <div class="sum-row">
+        <div class="sum-box me"><div class="lbl">لي (أعطيت)</div><div class="val" id="stMe">0</div></div>
+        <div class="sum-box on"><div class="lbl">عليّ (أخذت)</div><div class="val" id="stOn">0</div></div>
+      </div>
+      <div class="net"><div class="lbl">صافي الفترة</div><div class="val" id="stNet">0</div><div class="hint" id="stHint"></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">عدد المعاملات</div><div class="v" id="stCount">0</div></div>
+        <div class="kpi"><div class="l">عدد الأشخاص</div><div class="v" id="stPeople">0</div></div>
+      </div>
+    </div>
+
+    <div class="summary" style="margin-top:12px">
+      <div class="section-title" style="margin-top:0">📊 الديون شهراً بشهر</div>
+      <div class="legend"><span><i class="sw-me"></i>لي</span><span><i class="sw-on"></i>عليّ</span></div>
+      <div class="chartbox" id="chartBox"><svg id="chart"></svg><div class="tip" id="tip"></div></div>
+    </div>
+
+    <div class="summary" style="margin-top:12px">
+      <div class="section-title" style="margin-top:0">🗓 تفاصيل الأشهر</div>
+      <div id="monthTable"></div>
+    </div>
+
+    <div class="summary" style="margin-top:12px">
+      <div class="section-title" style="margin-top:0">👥 الأشخاص في هذه الفترة</div>
+      <div id="topPeople"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings page ===== -->
+<div id="settingsPage" class="page">
+  <header>
+    <div class="wrap">
+      <img src="icon-96.png" alt="logo">
+      <h1>الإعدادات</h1>
+    </div>
+  </header>
+  <div class="wrap" style="margin-top:-36px">
+    <div class="setting">
+      <h4>💾 نسخة احتياطية</h4>
+      <p>احفظ نسخة من كل الديون في ملف، أو استرجعها من ملف سابق.</p>
+      <div class="row2">
+        <button class="btn navy" onclick="exportData()">⬇ تصدير</button>
+        <button class="btn light" onclick="document.getElementById('importFile').click()">⬆ استيراد</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)">
+    </div>
+    <div class="setting">
+      <h4>💱 أسعار الصرف المرجعية</h4>
+      <p>تُستعمل فقط لحساب الإجمالي التقديري بالدينار. حساب كل عملة يبقى منفصلاً.</p>
+      <div class="rates" id="ratesBox"></div>
+    </div>
+    <div class="setting">
+      <h4>🌙 المظهر</h4>
+      <div class="themepick" id="themePick">
+        <button data-t="light" onclick="setTheme('light')">☀️ فاتح</button>
+        <button data-t="dark" onclick="setTheme('dark')">🌙 داكن</button>
+        <button data-t="auto" onclick="setTheme('auto')">📱 تلقائي</button>
+      </div>
+    </div>
+    <div class="setting">
+      <h4>📊 إحصائيات</h4>
+      <p id="statsInfo"></p>
+    </div>
+    <div class="setting">
+      <h4 style="color:var(--red)">🗑 حذف كل البيانات</h4>
+      <p>يحذف كل الأشخاص والمعاملات نهائياً. صدّر نسخة احتياطية أولاً.</p>
+      <button class="btn red block" onclick="wipeAll()">حذف الكل</button>
+    </div>
+    <footer>دفتر الديون — الإصدار 1.0 <span class="butterfly">🦋</span></footer>
+  </div>
+</div>
+
+<!-- ===== Person form ===== -->
+<div class="modal" id="personModal" onclick="if(event.target===this)closeModal('personModal')">
+  <div class="sheet">
+    <h3 id="pfTitle">👤 إضافة شخص</h3>
+    <div class="field"><label>الاسم *</label><input id="pfName" placeholder="مثال: محمد"></div>
+    <div class="field"><label>رقم الهاتف</label><input id="pfPhone" type="tel" placeholder="0555 00 00 00" dir="ltr"></div>
+    <div class="field"><label>ملاحظة</label><input id="pfNote" placeholder="اختياري"></div>
+    <div id="pfFirst">
+      <div class="hintbox">يمكنك إدخال المبالغ الآن مباشرة (اختياري):</div>
+      <div class="curpick" id="pfCur"></div>
+      <div class="sum-row">
+        <div class="field"><label style="color:var(--green)">المبلغ الذي يدين لي به</label><input id="pfMe" type="number" inputmode="decimal" placeholder="0" dir="ltr"></div>
+        <div class="field"><label style="color:var(--red)">المبلغ الذي أدين له به</label><input id="pfOn" type="number" inputmode="decimal" placeholder="0" dir="ltr"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <button class="btn gold" onclick="savePerson()">حفظ</button>
+      <button class="btn light" onclick="closeModal('personModal')">إلغاء</button>
+    </div>
+    <button class="btn block" id="pfDelete" style="background:none;color:var(--red);margin-top:8px;display:none" onclick="deletePerson()">🗑 حذف هذا الشخص</button>
+  </div>
+</div>
+
+<!-- ===== Transaction form ===== -->
+<div class="modal" id="txModal" onclick="if(event.target===this)closeModal('txModal')">
+  <div class="sheet">
+    <h3 id="tfTitle">💰 معاملة جديدة</h3>
+    <div class="typeswitch">
+      <button class="me" onclick="setTxType('me')">🟢 لي عنده<small>أعطيته / يدين لي</small></button>
+      <button class="on" onclick="setTxType('on')">🔴 له عندي<small>أخذت منه / أدين له</small></button>
+    </div>
+    <div class="hintbox">💡 عند التسديد: إذا ردّ لك مالاً سجّله في «له عندي»، وإذا رددت له مالاً سجّله في «لي عنده».</div>
+    <div class="field"><label>العملة</label><div class="curpick" id="tfCur"></div></div>
+    <div class="field"><label>المبلغ *</label><input id="tfAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label>البيان / ملاحظة</label><input id="tfNote" placeholder="مثال: سلفة، تسديد جزء..."></div>
+    <div class="field"><label>التاريخ</label><input id="tfDate" type="date"></div>
+    <div class="row2">
+      <button class="btn gold" onclick="saveTx()">حفظ</button>
+      <button class="btn light" onclick="closeModal('txModal')">إلغاء</button>
+    </div>
+    <button class="btn block" id="tfDelete" style="background:none;color:var(--red);margin-top:8px;display:none" onclick="deleteTx()">🗑 حذف المعاملة</button>
+  </div>
+</div>
+
+<div class="modal" id="askModal" style="align-items:center">
+  <div class="sheet" style="border-radius:22px;max-width:380px;margin:16px;text-align:center">
+    <h3 style="justify-content:center">⚖️ تأكيد</h3>
+    <p id="askMsg" style="font-weight:700;margin:0 0 16px"></p>
+    <div class="row2"><button class="btn gold" id="askYes">نعم</button><button class="btn light" id="askNo">إلغاء</button></div>
+  </div>
+</div>
+<div id="miniBar"><div class="wrap">
+  <button class="mb-back" id="mbBack" onclick="backFromPerson()">→</button>
+  <img src="icon-96.png" alt="">
+  <div class="t" id="mbTitle">دفتر الديون</div>
+  <div class="mb-net" id="mbNet"></div>
+</div></div>
+<nav class="bnav">
+  <button data-pg="home" class="sel" onclick="goTab('home')"><span class="i">👥</span>الأشخاص</button>
+  <button data-pg="statsPage" onclick="goTab('statsPage')"><span class="i">📊</span>الإحصائيات</button>
+  <button data-pg="settingsPage" onclick="goTab('settingsPage')"><span class="i">⚙️</span>الإعدادات</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+
+<script>
+/* ================= Data layer ================= */
+const LS_KEY = 'debts_book_v1';
+let people = [];          // [{id,name,phone,note,createdAt,tx:[{id,type:'me'|'on',amount,note,date}]}]
+const CUR = {
+  DZD:{sym:'دج', name:'دينار جزائري', flag:'🇩🇿'},
+  USD:{sym:'$',  name:'دولار',        flag:'🇺🇸'},
+  EUR:{sym:'€',  name:'أورو',         flag:'🇪🇺'},
+  CNY:{sym:'¥',  name:'يوان',         flag:'🇨🇳'}
+};
+const CODES = Object.keys(CUR);
+const DEFAULT_RATES = {USD:268, EUR:277, CNY:40};
+let rates = (()=>{ try{ return Object.assign({}, DEFAULT_RATES, JSON.parse(localStorage.getItem('debts_rates')||'{}')); }catch(e){ return {...DEFAULT_RATES}; } })();
+function rateOf(c){ return c==='DZD' ? 1 : (+rates[c]||0); }
+function estLine(nets, name){
+  const used = CODES.filter(c=>c!=='DZD' && nets[c]);
+  if(!used.length) return '';
+  let tot = 0; CODES.forEach(c=>tot += (nets[c]||0)*rateOf(c)); tot = Math.round(tot);
+  const who = tot>0 ? (name?'لك':'لك') : tot<0 ? 'عليك' : '';
+  return `<div class="est"><span>≈ الإجمالي بالدينار (تقديري)</span><b class="${cls(tot)}"><span dir="ltr">${fmt(Math.abs(tot),'DZD')}</span> ${who}</b></div>`;
+}
+function saveRate(c, v){
+  const n = parseFloat(String(v).replace(',','.'));
+  if(!(n>0)){ toast('أدخل سعراً صحيحاً'); renderRates(); return; }
+  rates[c] = n; try{ localStorage.setItem('debts_rates', JSON.stringify(rates)); }catch(e){}
+  toast('تم حفظ السعر ✔'); renderAll();
+}
+function renderRates(){
+  const box = document.getElementById('ratesBox'); if(!box) return;
+  box.innerHTML = ['USD','EUR','CNY'].map(c=>`<div class="rate"><span class="s">1 ${CUR[c].sym} ${CUR[c].name.split(' ')[0]}</span>
+    <input type="number" inputmode="decimal" value="${rates[c]}" onchange="saveRate('${c}',this.value)"><span class="u">دج</span></div>`).join('');
+}
+let sortNew = (()=>{ try{ return localStorage.getItem('debts_sort')!=='old'; }catch(e){ return true; } })();
+let txCur = 'DZD', pfCurSel = 'DZD', homeCur = 'DZD', personCur = 'DZD';
+let curFilter = 'all', filter = 'all', currentId = null, editTxId = null, txType = 'me', editPersonId = null;
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const today = () => new Date().toISOString().slice(0,10);
+
+const Sync = {
+  init(){
+    try{ people = JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ people = []; }
+    renderAll();
+  },
+  persist(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(people)); }catch(e){ toast('تعذر الحفظ'); } },
+  save(){ this.persist(); }, remove(){ this.persist(); }, saveAll(){ this.persist(); }
+};
+
+function ask(msg){
+  return new Promise(res=>{
+    document.getElementById('askMsg').textContent = msg;
+    const m = document.getElementById('askModal'); m.classList.add('show');
+    const done = v => { m.classList.remove('show'); res(v); };
+    document.getElementById('askYes').onclick = () => done(true);
+    document.getElementById('askNo').onclick = () => done(false);
+  });
+}
+
+/* ================= Calculations ================= */
+function totals(p){
+  const r = {}; CODES.forEach(c=>r[c]={me:0,on:0,net:0,n:0});
+  (p.tx||[]).forEach(t=>{ const c = CUR[t.cur]?t.cur:'DZD'; const x=r[c]; x.n++; if(t.type==='me') x.me+=+t.amount; else x.on+=+t.amount; });
+  CODES.forEach(c=>{ const x=r[c]; x.net=Math.round((x.me-x.on)*100)/100; });
+  return r;
+}
+function usedCodes(t){ return CODES.filter(c=>t[c].n>0); }
+function overall(t){
+  const nets = CODES.map(c=>t[c].net);
+  return {pos:nets.some(n=>n>0), neg:nets.some(n=>n<0), zero:nets.every(n=>n===0)};
+}
+function fmt(n, c='DZD'){
+  n = Math.round((+n||0)*100)/100;
+  const s = n.toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' ');
+  return c==='DZD' ? s+' دج' : CUR[c].sym+' '+s;
+}
+function num(n){ n=Math.round((+n||0)*100)/100; return n.toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' '); }
+function curBlock(c, me, on, net, name, settleBtn){
+  return `<div class="cur">
+    <div class="cur-grid">
+      <div class="me"><div class="l">${name?'لي عنده':'لي'} <span class="u">${CUR[c].sym}</span></div><div class="v">${num(me)}</div></div>
+      <div class="on"><div class="l">${name?'له عندي':'عليّ'} <span class="u">${CUR[c].sym}</span></div><div class="v">${num(on)}</div></div>
+      <div class="nt"><div class="l">الصافي <span class="u">${CUR[c].sym}</span></div><div class="v ${cls(net)}">${num(Math.abs(net))}</div></div>
+    </div>
+    <div class="cur-foot"><div class="cur-hint ${cls(net)}">${netHint(net,name)}</div>
+      ${settleBtn && net!==0 ? `<button class="settle" onclick="settleCur('${c}')">✔ تصفية</button>`:''}</div>
+  </div>`;
+}
+function curPicker(boxId, sel, fn){
+  document.getElementById(boxId).innerHTML = CODES.map(c=>
+    `<button type="button" class="${c===sel?'sel':''}" onclick="${fn}('${c}')">${CUR[c].sym}<small>${CUR[c].name.split(' ')[0]}</small></button>`).join('');
+}
+function curTabs(nets, sel, fn){
+  return `<div class="ctabs">${CODES.map(c=>`<button type="button" class="${c===sel?'sel':''}" onclick="${fn}('${c}')">
+    ${nets[c]?`<span class="d ${cls(nets[c])}"></span>`:''}${CUR[c].sym}<small>${CUR[c].name.split(' ')[0]}</small></button>`).join('')}</div>`;
+}
+function setHomeCur(c){ homeCur=c; renderHome(); }
+function setPersonCur(c){ personCur=c; renderPerson(); }
+function setTxCur(c){ txCur=c; curPicker('tfCur',c,'setTxCur'); }
+function setPfCur(c){ pfCurSel=c; curPicker('pfCur',c,'setPfCur'); }
+function cls(n){ return n>0?'pos':n<0?'neg':'zero'; }
+function netHint(n, name){
+  if(n>0) return name ? `🟢 ${name} مدين لك` : '🟢 الناس مدينون لك';
+  if(n<0) return name ? `🔴 أنت مدين لـ ${name}` : '🔴 أنت مدين للناس';
+  return '✔ الحساب متعادل';
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function getP(id){ return people.find(p=>p.id===id); }
+
+/* ================= Render ================= */
+function renderAll(){ renderHome(); if(document.getElementById('statsPage').classList.contains('active')) renderStats(); if(currentId && document.getElementById('personPage').classList.contains('active')) renderPerson(); }
+
+function renderHome(){
+  updateGreeting(); setTimeout(updateMiniBar);
+  const S = {}; CODES.forEach(c=>S[c]={me:0,on:0,used:c==='DZD'});
+  people.forEach(p=>{ const t=totals(p); CODES.forEach(c=>{ if(t[c].n) S[c].used=true; if(t[c].net>0) S[c].me+=t[c].net; else S[c].on+=-t[c].net; }); });
+  const nets = {}; CODES.forEach(c=>nets[c]=Math.round((S[c].me-S[c].on)*100)/100);
+  document.getElementById('sumBox').innerHTML = curTabs(nets, homeCur, 'setHomeCur') +
+    curBlock(homeCur, S[homeCur].me, S[homeCur].on, nets[homeCur], null, false) + estLine(nets);
+
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  let list = people.map(p=>({p,t:totals(p)}))
+    .filter(x=>!q || x.p.name.toLowerCase().includes(q) || (x.p.phone||'').includes(q))
+    .filter(x=>curFilter==='all' || x.t[curFilter].n>0)
+    .filter(x=>{ if(filter==='all') return true;
+      if(curFilter==='all') return overall(x.t)[filter];
+      return cls(x.t[curFilter].net)===filter; })
+    .sort((a,b)=>{ const d=(a.p.createdAt||0)-(b.p.createdAt||0); return sortNew ? -d : d; });
+  document.getElementById('sortBtn').innerHTML = `<span class="${sortNew?'':'on'}">↑</span><span class="${sortNew?'on':''}">↓</span>`;
+  document.getElementById('sortBtn').title = sortNew ? 'الأحدث أولاً' : 'الأقدم أولاً';
+
+  const box = document.getElementById('people');
+  if(!people.length){
+    box.innerHTML = `<div class="empty"><img src="icon-192.png" alt=""><p><b>لا يوجد أي شخص بعد</b><br>اضغط «إضافة شخص» للبدء</p></div>`;
+    return;
+  }
+  if(!list.length){ box.innerHTML = `<div class="empty"><p>لا توجد نتائج</p></div>`; return; }
+  box.innerHTML = list.map(({p,t})=>{
+    const codes = curFilter==='all' ? CODES : [curFilter];
+    const o = overall(t);
+    const c = curFilter!=='all' ? cls(t[curFilter].net) : (o.zero ? 'zero' : (o.pos && !o.neg ? 'pos' : (o.neg && !o.pos ? 'neg' : '')));
+    const lines = codes.filter(k=>t[k].net!==0).map(k=>
+      `<b class="${cls(t[k].net)}">${fmt(Math.abs(t[k].net),k)}</b><span class="${cls(t[k].net)}">${t[k].net>0?'مدين لك':'أنت مدين له'}</span>`).join('');
+    return `<div class="person ${c}" onclick="openPerson('${p.id}')">
+      <div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div>
+      <div class="info"><div class="name">${esc(p.name)}</div>
+        <div class="sub">${(p.tx||[]).length} معاملة${p.phone?' • '+esc(p.phone):''}</div></div>
+      <div class="amt">${lines || '<b class="zero">✔</b><span class="zero">مُسدَّد</span>'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderPerson(){
+  setTimeout(updateMiniBar);
+  const p = getP(currentId); if(!p){ goHome(); return; }
+  const t = totals(p);
+  document.getElementById('ppTitle').textContent = p.name;
+  document.getElementById('ppName').textContent = p.name;
+  document.getElementById('ppSub').textContent = [p.phone,p.note].filter(Boolean).join(' • ') || '—';
+  document.getElementById('ppAvatar').textContent = p.name.trim().charAt(0)||'؟';
+  const nets = {}; CODES.forEach(c=>nets[c]=t[c].net);
+  document.getElementById('ppBox').innerHTML = curTabs(nets, personCur, 'setPersonCur') +
+    curBlock(personCur, t[personCur].me, t[personCur].on, t[personCur].net, p.name, true) + estLine(nets, p.name);
+
+  const tx = [...(p.tx||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || b.id.localeCompare(a.id));
+  const box = document.getElementById('txList');
+  if(!tx.length){ box.innerHTML = `<div class="empty"><p>لا توجد معاملات بعد.<br>أضف ما لك عنده أو ما له عندك.</p></div>`; return; }
+  box.innerHTML = tx.map(x=>`
+    <div class="tx ${x.type}" onclick="openTxForm('${x.type}','${x.id}')">
+      <div class="dot">${x.type==='me'?'لي':'عليّ'}</div>
+      <div class="info"><div class="note">${esc(x.note) || (x.type==='me'?'لي عنده':'له عندي')}</div>
+        <div class="date">${esc(x.date||'')}</div></div>
+      <div class="v">${x.type==='me'?'+':'−'} ${fmt(x.amount,x.cur||'DZD')}</div>
+    </div>`).join('');
+}
+
+/* ================= Statistics ================= */
+const MONTHS = ['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let statsCur = 'DZD', period = 'month';
+const iso = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function allTx(){ const r=[]; people.forEach(p=>(p.tx||[]).forEach(t=>r.push({...t,cur:CUR[t.cur]?t.cur:'DZD',pid:p.id}))); return r; }
+function setPeriod(p){
+  period = p; const n = new Date(); let f, t = iso(n);
+  if(p==='month') f = iso(new Date(n.getFullYear(), n.getMonth(), 1));
+  if(p==='last'){ f = iso(new Date(n.getFullYear(), n.getMonth()-1, 1)); t = iso(new Date(n.getFullYear(), n.getMonth(), 0)); }
+  if(p==='3m') f = iso(new Date(n.getFullYear(), n.getMonth()-2, 1));
+  if(p==='6m') f = iso(new Date(n.getFullYear(), n.getMonth()-5, 1));
+  if(p==='year') f = iso(new Date(n.getFullYear(), 0, 1));
+  if(p==='all'){ const d = allTx().map(x=>x.date).filter(Boolean).sort(); f = d[0] || iso(n); if(d.length && d[d.length-1]>t) t = d[d.length-1]; }
+  document.getElementById('stFrom').value = f; document.getElementById('stTo').value = t;
+  renderStats();
+}
+function customPeriod(){ period='custom'; renderStats(); }
+function monthLabel(k){ const [y,m]=k.split('-'); return MONTHS[+m-1]+' '+y; }
+let statsData = [];
+function renderStats(){
+  let f = document.getElementById('stFrom').value, t = document.getElementById('stTo').value;
+  if(!f || !t){ setPeriod(period==='custom'?'month':period); return; }
+  if(f>t){ [f,t]=[t,f]; document.getElementById('stFrom').value=f; document.getElementById('stTo').value=t; }
+  document.querySelectorAll('#periodChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.p===period));
+  const inP = allTx().filter(x=>x.date>=f && x.date<=t);
+  const nets = {}; CODES.forEach(c=>nets[c]=0);
+  inP.forEach(x=>nets[x.cur]+= x.type==='me'?+x.amount:-x.amount);
+  CODES.forEach(c=>nets[c]=Math.round(nets[c]*100)/100);
+  document.getElementById('stTabs').innerHTML = curTabs(nets, statsCur, 'setStatsCur');
+  const tx = inP.filter(x=>x.cur===statsCur);
+  let me=0,on=0; tx.forEach(x=>{ if(x.type==='me') me+=+x.amount; else on+=+x.amount; });
+  const net = Math.round((me-on)*100)/100;
+  document.getElementById('stMe').textContent = fmt(me,statsCur);
+  document.getElementById('stOn').textContent = fmt(on,statsCur);
+  const nv=document.getElementById('stNet'); nv.textContent=fmt(Math.abs(net),statsCur); nv.className='val '+cls(net);
+  const nh=document.getElementById('stHint');
+  nh.textContent = net>0?'🟢 أعطيت أكثر مما أخذت في هذه الفترة':net<0?'🔴 أخذت أكثر مما أعطيت في هذه الفترة':'✔ متعادل في هذه الفترة';
+  nh.className='hint '+cls(net);
+  document.getElementById('stCount').textContent = tx.length;
+  document.getElementById('stPeople').textContent = new Set(tx.map(x=>x.pid)).size;
+
+  // months in range
+  const months=[]; let y=+f.slice(0,4), m=+f.slice(5,7); const ey=+t.slice(0,4), em=+t.slice(5,7);
+  while(y<ey || (y===ey && m<=em)){ months.push(`${y}-${String(m).padStart(2,'0')}`); m++; if(m>12){m=1;y++;} if(months.length>120) break; }
+  statsData = months.map(k=>{ let a=0,b=0; tx.forEach(x=>{ if(x.date.slice(0,7)===k){ if(x.type==='me') a+=+x.amount; else b+=+x.amount; } }); return {k,me:a,on:b}; });
+  drawChart();
+
+  const rows = statsData.filter(d=>d.me||d.on).reverse();
+  document.getElementById('monthTable').innerHTML = rows.length ? `<table class="mt"><thead><tr><th>الشهر</th><th>لي</th><th>عليّ</th><th>الصافي</th></tr></thead><tbody>${
+    rows.map(d=>{ const n=Math.round((d.me-d.on)*100)/100; return `<tr><td>${monthLabel(d.k)}</td><td class="n">${fmt(d.me,statsCur)}</td><td class="n">${fmt(d.on,statsCur)}</td><td class="n ${cls(n)}">${n<0?'−':''}${fmt(Math.abs(n),statsCur)}</td></tr>`; }).join('')
+  }</tbody></table>` : '<div class="empty" style="padding:16px">لا توجد معاملات بهذه العملة في هذه الفترة</div>';
+
+  const per = {}; tx.forEach(x=>{ per[x.pid]=(per[x.pid]||0)+(x.type==='me'?+x.amount:-x.amount); });
+  const top = Object.entries(per).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8);
+  document.getElementById('topPeople').innerHTML = top.length ? top.map(([id,n])=>{ const p=getP(id); if(!p) return ''; n=Math.round(n*100)/100;
+    return `<div class="toprow" onclick="openPerson('${id}')"><div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div><div class="nm">${esc(p.name)}</div><div class="v ${cls(n)}">${n<0?'−':n>0?'+':''}${fmt(Math.abs(n),statsCur)}</div></div>`; }).join('')
+    : '<div class="empty" style="padding:16px">—</div>';
+}
+function setStatsCur(c){ statsCur=c; renderStats(); }
+function compact(n){ if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M'; if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1).replace('.0','')+'k'; return String(Math.round(n)); }
+function drawChart(){
+  const V=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const cMuted=V('--muted'), cText=V('--text'), cGrid=V('--grid'), cAxis=V('--axis'), cGreen=V('--green'), cRed=V('--red'), cRedBg=V('--red-bg');
+  const box=document.getElementById('chartBox'), s=document.getElementById('chart'), tip=document.getElementById('tip');
+  tip.style.display='none';
+  const d=statsData, n=d.length; if(!n){ s.innerHTML=''; return; }
+  const minG=56, BW=box.clientWidth, W=Math.max(BW, n*minG+44), H=box.clientHeight;
+  s.setAttribute('width',W); s.style.width=W+'px';
+  const L=40, R=8, T=12, B=30, ph=H-T-B, pw=W-L-R;
+  let max=Math.max(...d.map(x=>Math.max(x.me,x.on)),0);
+  if(max===0){ s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${cMuted}" font-size="13" font-family="Cairo">لا توجد بيانات في هذه الفترة</text>`; return; }
+  const step=Math.pow(10,Math.floor(Math.log10(max))); const nice=[1,2,2.5,5,10].map(k=>k*step).find(v=>v*4>=max)||10*step; max=nice*4;
+  const gw=pw/n, bw=Math.min(20,(gw-14)/2), Y=v=>T+ph-(v/max)*ph;
+  const bar=(x,v,fill)=>{ if(v<=0) return ''; const y=Y(v), h=T+ph-y, r=Math.min(4,h,bw/2);
+    return `<path d="M${x},${T+ph} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${T+ph} Z" fill="${fill}"/>`; };
+  let g=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${cRedBg}"/><rect width="3" height="6" fill="${cRed}"/></pattern></defs>`;
+  for(let i=0;i<=4;i++){ const v=nice*i, y=Y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${i?cGrid:cAxis}" stroke-width="1"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${cMuted}" font-family="Cairo">${compact(v)}</text>`; }
+  const skip = gw<40 ? 2 : 1;
+  d.forEach((x,i)=>{
+    const gx = W-R-(i+1)*gw;            // oldest month on the right (RTL)
+    const cx = gx+gw/2;
+    g+=bar(cx-bw-1,x.me,cGreen)+bar(cx+1,x.on,'url(#hatch)');
+    if(i%skip===0){ const [yy,mm]=x.k.split('-'); g+=`<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="11" fill="${cText}" font-weight="700" font-family="Cairo">${MONTHS[+mm-1]}</text><text x="${cx}" y="${H-1}" text-anchor="middle" font-size="9" fill="${cMuted}" font-family="Cairo">${yy}</text>`; }
+    g+=`<rect x="${gx}" y="${T}" width="${gw}" height="${ph}" fill="transparent" data-i="${i}" class="hit"/>`;
+  });
+  s.innerHTML=g;
+  s.querySelectorAll('.hit').forEach(r=>{
+    const showTip=()=>{ const x=d[+r.dataset.i]; const nt=Math.round((x.me-x.on)*100)/100;
+      tip.innerHTML=`${monthLabel(x.k)}<br>🟢 لي: ${fmt(x.me,statsCur)}<br>🔴 عليّ: ${fmt(x.on,statsCur)}<br>⚖️ الصافي: ${nt<0?'−':''}${fmt(Math.abs(nt),statsCur)}`;
+      tip.style.display='block';
+      const rx=+r.getAttribute('x')+(+r.getAttribute('width'))/2 - box.scrollLeft;
+      tip.style.left=Math.max(4,Math.min(box.clientWidth-tip.offsetWidth-4, rx-tip.offsetWidth/2))+box.scrollLeft+'px'; tip.style.top='6px';
+      s.querySelectorAll('.hit').forEach(o=>o.setAttribute('fill','transparent')); r.setAttribute('fill','rgba(30,58,123,.06)'); };
+    r.addEventListener('mouseenter',showTip); r.addEventListener('click',showTip);
+  });
+  box.scrollLeft = 0; // RTL: newest months are on the left; start showing them
+}
+try{ new ResizeObserver(()=>{ if(document.getElementById('statsPage').classList.contains('active')) drawChart(); }).observe(document.getElementById('chartBox')); }catch(e){}
+
+/* ================= Navigation ================= */
+let lastTab = 'home';
+function updateMiniBar(){
+  const pg = document.querySelector('.page.active')?.id || 'home';
+  const titles = {home:'دفتر الديون', statsPage:'الإحصائيات', settingsPage:'الإعدادات'};
+  document.getElementById('mbTitle').textContent = pg==='personPage' ? (getP(currentId)?.name||'') : titles[pg];
+  document.getElementById('mbBack').style.display = pg==='personPage' ? 'block' : 'none';
+  let netTxt='', netCls='';
+  if(pg==='home'){ let n=0; people.forEach(p=>{ n+=totals(p)[homeCur].net; }); n=Math.round(n*100)/100; netTxt=fmt(Math.abs(n),homeCur); netCls=cls(n); }
+  if(pg==='personPage' && getP(currentId)){ const n=totals(getP(currentId))[personCur].net; netTxt=fmt(Math.abs(n),personCur); netCls=cls(n); }
+  const e=document.getElementById('mbNet'); e.textContent=netTxt; e.style.display=netTxt?'block':'none';
+  e.style.color = netCls==='pos'?'#7ee0a5':netCls==='neg'?'#ff9ea1':'#fff';
+}
+function onScroll(){ document.getElementById('miniBar').classList.toggle('show', window.scrollY>110); }
+window.addEventListener('scroll', onScroll, {passive:true});
+function updateGreeting(){
+  const d = new Date(), hr = d.getHours();
+  document.getElementById('greet').textContent = (hr>=4 && hr<12) ? 'صباح الخير' : 'مساء الخير';
+  const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  document.getElementById('todayPill').textContent = `${days[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+setInterval(updateGreeting, 60000);
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); window.scrollTo(0,0); onScroll(); setTimeout(updateMiniBar);
+  document.body.classList.toggle('hide-nav', id==='personPage');
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.toggle('sel', b.dataset.pg===id));
+}
+function goHome(){ currentId=null; lastTab='home'; show('home'); renderHome(); }
+function goTab(id){
+  if(id==='home') return goHome();
+  lastTab=id; currentId=null;
+  if(id==='settingsPage') openSettings(); else { show('statsPage'); renderStats(); }
+}
+function backFromPerson(){ currentId=null; if(lastTab==='statsPage'){ show('statsPage'); renderStats(); } else goHome(); }
+function openPerson(id){ currentId=id;
+  { const t=totals(getP(id)); const u=usedCodes(t); personCur = (t[homeCur].n||!u.length) ? homeCur : u[0]; } renderPerson(); show('personPage'); }
+/* ---- Back button: close what is open; on home press twice to exit ---- */
+let lastBack = 0;
+function guard(){ try{ history.pushState({g:Date.now()},''); }catch(e){} }
+window.addEventListener('popstate',()=>{
+  const m = [...document.querySelectorAll('.modal.show')].pop();
+  if(m){ if(m.id==='askModal') document.getElementById('askNo').click(); else m.classList.remove('show'); guard(); return; }
+  if(document.getElementById('personPage').classList.contains('active')){ backFromPerson(); guard(); return; }
+  if(!document.getElementById('home').classList.contains('active')){ goHome(); guard(); return; }
+  const now = Date.now();
+  if(now - lastBack < 2000){ history.back(); return; }
+  lastBack = now; toast('اضغط مرة أخرى للخروج'); guard();
+});
+function toggleSort(){ sortNew=!sortNew; try{ localStorage.setItem('debts_sort', sortNew?'new':'old'); }catch(e){} renderHome(); }
+function setFilter(el){ document.querySelectorAll('#stChips .chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); filter=el.dataset.f; renderHome(); }
+function setCurFilter(c){ curFilter=c; document.querySelectorAll('#curChips .chip').forEach(b=>b.classList.toggle('active', b.dataset.c===c)); if(c!=='all'){ homeCur=c; } renderHome(); }
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+/* ================= Person CRUD ================= */
+function openPersonForm(id){
+  editPersonId = id || null;
+  const p = id ? getP(id) : null;
+  document.getElementById('pfTitle').textContent = p ? '✏️ تعديل الشخص' : '👤 إضافة شخص';
+  document.getElementById('pfName').value = p?.name || '';
+  document.getElementById('pfPhone').value = p?.phone || '';
+  document.getElementById('pfNote').value = p?.note || '';
+  document.getElementById('pfMe').value = ''; document.getElementById('pfOn').value = ''; setPfCur('DZD');
+  document.getElementById('pfFirst').style.display = p ? 'none' : 'block';
+  document.getElementById('pfDelete').style.display = p ? 'block' : 'none';
+  openModal('personModal');
+  setTimeout(()=>document.getElementById('pfName').focus(),200);
+}
+async function savePerson(){
+  const name = document.getElementById('pfName').value.trim();
+  if(!name){ toast('أدخل الاسم'); return; }
+  const phone = document.getElementById('pfPhone').value.trim();
+  const note = document.getElementById('pfNote').value.trim();
+  let p;
+  if(editPersonId){
+    p = getP(editPersonId); Object.assign(p,{name,phone,note});
+  } else {
+    if(people.some(x=>x.name.trim()===name) && !(await ask('يوجد شخص بنفس الاسم. إضافته مع ذلك؟'))) return;
+    p = {id:uid(), name, phone, note, createdAt:Date.now(), tx:[]};
+    const me = +document.getElementById('pfMe').value || 0;
+    const on = +document.getElementById('pfOn').value || 0;
+    if(me>0) p.tx.push({id:uid(),type:'me',amount:me,cur:pfCurSel,note:'رصيد أولي',date:today()});
+    if(on>0) p.tx.push({id:uid(),type:'on',amount:on,cur:pfCurSel,note:'رصيد أولي',date:today()});
+    people.push(p);
+  }
+  Sync.save(p); closeModal('personModal'); renderAll();
+  toast(editPersonId ? 'تم التعديل ✔' : 'تمت الإضافة ✔');
+}
+async function deletePerson(){
+  const p = getP(editPersonId); if(!p) return;
+  if(!(await ask(`حذف ${p.name} وكل معاملاته نهائياً؟`))) return;
+  people = people.filter(x=>x.id!==p.id);
+  Sync.remove(p.id); closeModal('personModal'); goHome(); toast('تم الحذف');
+}
+
+/* ================= Transactions ================= */
+function setTxType(t){
+  txType = t;
+  document.querySelector('.typeswitch .me').classList.toggle('sel', t==='me');
+  document.querySelector('.typeswitch .on').classList.toggle('sel', t==='on');
+}
+function openTxForm(type, txId){
+  const p = getP(currentId); if(!p) return;
+  editTxId = txId || null;
+  const x = txId ? p.tx.find(t=>t.id===txId) : null;
+  setTxType(x ? x.type : type); setTxCur(x ? (x.cur||'DZD') : personCur);
+  document.getElementById('tfTitle').textContent = x ? '✏️ تعديل المعاملة' : `💰 معاملة مع ${p.name}`;
+  document.getElementById('tfAmount').value = x?.amount || '';
+  document.getElementById('tfNote').value = x?.note || '';
+  document.getElementById('tfDate').value = x?.date || today();
+  document.getElementById('tfDelete').style.display = x ? 'block' : 'none';
+  openModal('txModal');
+  setTimeout(()=>document.getElementById('tfAmount').focus(),200);
+}
+function saveTx(){
+  const p = getP(currentId);
+  const amount = +document.getElementById('tfAmount').value;
+  if(!(amount>0)){ toast('أدخل مبلغاً صحيحاً'); return; }
+  const data = {type:txType, cur:txCur, amount, note:document.getElementById('tfNote').value.trim(), date:document.getElementById('tfDate').value || today()};
+  if(editTxId){ Object.assign(p.tx.find(t=>t.id===editTxId), data); }
+  else { p.tx.push({id:uid(), ...data}); }
+  personCur = txCur; Sync.save(p); closeModal('txModal'); renderAll(); toast('تم الحفظ ✔');
+}
+async function deleteTx(){
+  if(!(await ask('حذف هذه المعاملة؟'))) return;
+  const p = getP(currentId);
+  p.tx = p.tx.filter(t=>t.id!==editTxId);
+  Sync.save(p); closeModal('txModal'); renderAll(); toast('تم الحذف');
+}
+async function settleCur(c){
+  const p = getP(currentId); const n = totals(p)[c].net;
+  if(n===0){ toast('الحساب متعادل أصلاً'); return; }
+  const msg = n>0 ? `تسجيل أن ${p.name} سدّد لك ${fmt(n,c)}؟` : `تسجيل أنك سددت لـ ${p.name} ${fmt(-n,c)}؟`;
+  if(!(await ask(msg))) return;
+  p.tx.push({id:uid(), type: n>0?'on':'me', cur:c, amount:Math.abs(n), note:'تصفية الحساب ('+CUR[c].name+')', date:today()});
+  Sync.save(p); renderAll(); toast('تمت تصفية حساب '+CUR[c].name+' ✔');
+}
+
+/* ================= Share / call / print ================= */
+function statementText(p){
+  const t = totals(p);
+  let s = `📒 *دفتر الديون* — كشف حساب\n👤 ${p.name}\n`;
+  const used = usedCodes(t);
+  used.forEach(c=>{
+    s += `\n— ${CUR[c].flag} *${CUR[c].name}* —\n`;
+    p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{
+      s += `${x.date} | ${x.type==='me'?'🟢 لي':'🔴 عليّ'} ${fmt(x.amount,c)}${x.note?' — '+x.note:''}\n`;
+    });
+    const n = t[c].net;
+    s += n>0 ? `✅ الصافي: ${fmt(n,c)} لي عندك\n` : n<0 ? `✅ الصافي: ${fmt(-n,c)} لك عندي\n` : `✅ متعادل\n`;
+  });
+  if(!used.length) s += '\nلا توجد معاملات';
+  return s;
+}
+function sharePerson(){
+  const p = getP(currentId);
+  let phone = (p.phone||'').replace(/\D/g,'');
+  if(phone.startsWith('0')) phone = '213' + phone.slice(1);
+  const url = (phone ? `https://wa.me/${phone}` : 'https://wa.me/') + '?text=' + encodeURIComponent(statementText(p));
+  const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+function callPerson(){
+  const p = getP(currentId);
+  if(!p.phone){ toast('لا يوجد رقم هاتف'); return; }
+  location.href = 'tel:' + p.phone.replace(/\s/g,'');
+}
+function printPerson(){
+  const p = getP(currentId); const t = totals(p);
+  const tables = usedCodes(t).map(c=>{
+    const rows = p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>
+      `<tr><td>${esc(x.date)}</td><td>${esc(x.note)}</td><td>${x.type==='me'?fmt(x.amount,c):''}</td><td>${x.type==='on'?fmt(x.amount,c):''}</td></tr>`).join('');
+    const n=t[c].net;
+    return `<h3 style="color:#1e3a7b;margin:18px 0 0">${CUR[c].name} (${CUR[c].sym})</h3>
+    <table><thead><tr><th>التاريخ</th><th>البيان</th><th>لي عنده</th><th>له عندي</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><th colspan="2">المجموع</th><th>${fmt(t[c].me,c)}</th><th>${fmt(t[c].on,c)}</th></tr>
+    <tr><th colspan="4" style="color:${n>0?'#1f9d55':n<0?'#d64045':'#555'}">الصافي: ${fmt(Math.abs(n),c)} — ${netHint(n,p.name)}</th></tr></tfoot></table>`;
+  }).join('');
+  document.getElementById('printArea').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #c99a3c;padding-bottom:10px">
+      <img src="icon-96.png" style="width:60px;border-radius:12px"><div><h2 style="margin:0;color:#1e3a7b">دفتر الديون — كشف حساب</h2>
+      <div>الاسم: <b>${esc(p.name)}</b> ${p.phone?'• الهاتف: '+esc(p.phone):''} • التاريخ: ${today()}</div></div></div>
+    ${tables}
+    <div style="display:flex;justify-content:space-between;margin-top:50px"><div>توقيع الطرف الأول: ............</div><div>توقيع الطرف الثاني: ............</div></div>`;
+  setTimeout(()=>window.print(),100);
+}
+
+/* ================= Settings ================= */
+function openSettings(){
+  const tx = people.reduce((s,p)=>s+(p.tx||[]).length,0);
+  const pos = people.filter(p=>overall(totals(p)).pos).length, neg = people.filter(p=>overall(totals(p)).neg).length;
+  document.getElementById('statsInfo').innerHTML = `عدد الأشخاص: <b>${people.length}</b> • المعاملات: <b>${tx}</b><br>مدينون لي: <b class="pos">${pos}</b> • أنا مدين لهم: <b class="neg">${neg}</b>`;
+  renderRates(); show('settingsPage');
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify({app:'debts-book',version:1,date:new Date().toISOString(),people},null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `دفتر-الديون-${today()}.json`; a.click(); toast('تم التصدير ✔');
+}
+function importData(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async ()=>{
+    try{
+      const d = JSON.parse(r.result); const list = d.people || d;
+      if(!Array.isArray(list)) throw 0;
+      if(!(await ask(`استيراد ${list.length} شخص؟ سيتم استبدال البيانات الحالية.`))) return;
+      people = list.map((p,i)=>({createdAt:i+1, ...p})); Sync.saveAll(); renderAll(); toast('تم الاستيراد ✔');
+    }catch(err){ toast('ملف غير صالح'); }
+    e.target.value='';
+  };
+  r.readAsText(f);
+}
+async function wipeAll(){
+  if(!(await ask('حذف كل البيانات نهائياً؟'))) return;
+  if(!(await ask('تأكيد أخير: لا يمكن التراجع!'))) return;
+  people = [];
+  Sync.saveAll();
+  goHome(); toast('تم حذف كل البيانات');
+}
+
+/* ================= Start ================= */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('txModal').classList.contains('show')) saveTx();
+    else if(document.getElementById('personModal').classList.contains('show')) savePerson();
+  }
+});
+/* ================= Theme ================= */
+let themeMode = (()=>{ try{ return localStorage.getItem('debts_theme')||'auto'; }catch(e){ return 'auto'; } })();
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme(){
+  const dark = themeMode==='dark' || (themeMode==='auto' && mq && mq.matches);
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = dark ? '#0f1f47' : '#1e3a7b';
+  document.querySelectorAll('#themePick button').forEach(b=>b.classList.toggle('sel', b.dataset.t===themeMode));
+  if(document.getElementById('statsPage').classList.contains('active')) drawChart();
+}
+function setTheme(t){ themeMode=t; try{ localStorage.setItem('debts_theme',t); }catch(e){} applyTheme(); }
+if(mq){ try{ mq.addEventListener('change',()=>{ if(themeMode==='auto') applyTheme(); }); }catch(e){} }
+applyTheme();
+Sync.init();
+guard();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
