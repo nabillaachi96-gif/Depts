@@ -105,6 +105,21 @@ header h1.greet small{font-size:13px;margin:0 0 -2px}
 .curpick button.sel{border-color:var(--gold);background:var(--cream);color:var(--ink)}
 .person .amt b + span{margin-bottom:4px;display:block}
 
+/* calculator */
+.amtrow{display:flex;gap:8px;align-items:stretch}
+.amtrow input{flex:1;min-width:0;width:0}
+.calcbtn{flex-shrink:0;width:50px;border:1.5px solid var(--gold);background:var(--cream);border-radius:12px;font-size:22px;cursor:pointer;padding:0}
+.calcbtn:active{transform:scale(.95)}
+.cdisp{background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;direction:ltr;text-align:right;min-height:84px}
+.cexpr{font-size:16px;color:var(--muted);font-weight:700;min-height:22px;word-break:break-all}
+.cres{font-size:32px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:ltr}
+.ckeys button{border:none;border-radius:14px;padding:14px 0;font-size:22px;font-weight:800;cursor:pointer;background:var(--field);color:var(--text);box-shadow:0 1px 0 var(--line)}
+.ckeys button:active{transform:scale(.96)}
+.ckeys .op{background:var(--sky);color:var(--ink)}
+.ckeys .clr{background:var(--red-bg);color:var(--red)}
+.ckeys .eq{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1e3a7b}
+
 /* share */
 .sharepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sharepick button{border:2px solid var(--line);background:var(--field);border-radius:16px;padding:16px 8px;font-weight:800;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -464,8 +479,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
       <div class="hintbox">يمكنك إدخال المبالغ الآن مباشرة (اختياري):</div>
       <div class="curpick" id="pfCur"></div>
       <div class="sum-row">
-        <div class="field"><label style="color:var(--green)">المبلغ الذي يدين لي به</label><input id="pfMe" type="number" inputmode="decimal" placeholder="0" dir="ltr"></div>
-        <div class="field"><label style="color:var(--red)">المبلغ الذي أدين له به</label><input id="pfOn" type="number" inputmode="decimal" placeholder="0" dir="ltr"></div>
+        <div class="field"><label style="color:var(--green)">المبلغ الذي يدين لي به</label><div class="amtrow"><input id="pfMe" type="number" inputmode="decimal" placeholder="0" dir="ltr"><button type="button" class="calcbtn" onclick="openCalc('pfMe')" aria-label="آلة حاسبة">🧮</button></div></div>
+        <div class="field"><label style="color:var(--red)">المبلغ الذي أدين له به</label><div class="amtrow"><input id="pfOn" type="number" inputmode="decimal" placeholder="0" dir="ltr"><button type="button" class="calcbtn" onclick="openCalc('pfOn')" aria-label="آلة حاسبة">🧮</button></div></div>
       </div>
     </div>
     <div class="row2">
@@ -515,7 +530,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
       <div><div class="l">الدين الحالي</div><div class="v" id="pyNow">0</div></div>
       <div><div class="l">المتبقي بعد التسديد</div><div class="v" id="pyAfter">0</div></div>
     </div>
-    <div class="field"><label>المبلغ المسدَّد *</label><input id="pyAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0" oninput="payPreview()"></div>
+    <div class="field"><label>المبلغ المسدَّد *</label><div class="amtrow"><input id="pyAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0" oninput="payPreview()"><button type="button" class="calcbtn" onclick="openCalc('pyAmount')" aria-label="آلة حاسبة">🧮</button></div></div>
     <div class="quick">
       <button type="button" onclick="payQuick(.25)">الربع</button>
       <button type="button" onclick="payQuick(.5)">النصف</button>
@@ -541,7 +556,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
     </div>
     <div class="hintbox">💡 لتسجيل تسديد جزء من الدين استعمل زر «💵 تسديد جزء من الدين» في صفحة الشخص.</div>
     <div class="field"><label>العملة</label><div class="curpick" id="tfCur"></div></div>
-    <div class="field"><label>المبلغ *</label><input id="tfAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label>المبلغ *</label><div class="amtrow"><input id="tfAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0"><button type="button" class="calcbtn" onclick="openCalc('tfAmount')" aria-label="آلة حاسبة">🧮</button></div></div>
     <div class="field"><label>البيان / ملاحظة</label><input id="tfNote" placeholder="مثال: سلفة، ثمن سلعة..."></div>
     <div class="field"><label>التاريخ</label><input id="tfDate" type="date"></div>
     <div class="row2">
@@ -559,6 +574,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
     <div class="row2"><button class="btn gold" id="askYes">نعم</button><button class="btn light" id="askNo">إلغاء</button></div>
   </div>
 </div>
+<!-- ===== Calculator ===== -->
+<div class="modal" id="calcModal" onclick="if(event.target===this)closeModal('calcModal')">
+  <div class="sheet calc">
+    <h3>🧮 الآلة الحاسبة</h3>
+    <div class="cdisp"><div class="cexpr" id="cExpr"></div><div class="cres" id="cRes">0</div></div>
+    <div class="ckeys" id="cKeys"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn gold" onclick="calcUse()">✔ استعمال النتيجة</button>
+      <button class="btn light" onclick="closeModal('calcModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="miniBar"><div class="wrap">
   <button class="mb-back" id="mbBack" onclick="backFromPerson()">→</button>
   <img src="icon-96.png" alt="">
@@ -1065,6 +1093,51 @@ async function deletePay(){
   Sync.save(p); closeModal('payModal'); renderAll(); toast('تم الحذف');
 }
 
+/* ================= Calculator ================= */
+let calcTarget=null, calcExpr='';
+const CKEYS=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','00','0','.','='];
+function openCalc(id){
+  calcTarget=id; const v=document.getElementById(id).value;
+  calcExpr = v && +v ? String(+v) : '';
+  document.getElementById('cKeys').innerHTML = CKEYS.map(k=>{
+    const c = k==='C'||k==='⌫' ? 'clr' : k==='=' ? 'eq' : '÷×−+%'.includes(k) ? 'op' : '';
+    return `<button type="button" class="${c}" onclick="calcKey('${k}')">${k}</button>`; }).join('');
+  calcShow(); openModal('calcModal');
+}
+function calcEval(s){
+  // safe evaluator: numbers, + − × ÷ and %, with normal precedence (no eval)
+  const t = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').match(/(\d+\.?\d*|\.\d+|[-+*/%])/g);
+  if(!t) return 0;
+  let i=0;
+  const num=()=>{ let sg=1; while(t[i]==='-'||t[i]==='+'){ if(t[i]==='-') sg=-sg; i++; } let v=parseFloat(t[i++]); if(isNaN(v)) throw 0; if(t[i]==='%'){ v=v/100; i++; } return sg*v; };
+  const term=()=>{ let v=num(); while(t[i]==='*'||t[i]==='/'){ const o=t[i++]; const r=num(); v = o==='*'? v*r : v/r; } return v; };
+  let v=term(); while(t[i]==='+'||t[i]==='-'){ const o=t[i++]; const r=term(); v = o==='+'? v+r : v-r; }
+  if(i<t.length) throw 0;
+  return Math.round(v*100)/100;
+}
+function calcShow(){
+  document.getElementById('cExpr').textContent = calcExpr;
+  let r; try{ r = calcExpr ? calcEval(calcExpr.replace(/[−+×÷.]$/,'')) : 0; }catch(e){ r = NaN; }
+  document.getElementById('cRes').textContent = isFinite(r) ? r.toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' ') : '—';
+}
+function calcKey(k){
+  const ops='+−×÷';
+  if(k==='C') calcExpr='';
+  else if(k==='⌫') calcExpr=calcExpr.slice(0,-1);
+  else if(k==='='){ try{ const r=calcEval(calcExpr); if(isFinite(r)) calcExpr=String(r); }catch(e){} }
+  else if(ops.includes(k)){ if(!calcExpr && k!=='−') return; if(ops.includes(calcExpr.slice(-1))) calcExpr=calcExpr.slice(0,-1); calcExpr+=k; }
+  else if(k==='.'){ const last=calcExpr.split(/[+−×÷]/).pop(); if(!last.includes('.')) calcExpr+= last? '.' : '0.'; }
+  else if(k==='%'){ if(calcExpr && /\d$/.test(calcExpr)) calcExpr+='%'; }
+  else calcExpr+=k;
+  calcShow();
+}
+function calcUse(){
+  let r; try{ r=calcEval(calcExpr); }catch(e){ toast('العملية غير مكتملة'); return; }
+  if(!isFinite(r) || r<=0){ toast('النتيجة يجب أن تكون أكبر من صفر'); return; }
+  const el=document.getElementById(calcTarget); el.value=r; el.dispatchEvent(new Event('input'));
+  closeModal('calcModal');
+}
+
 /* ================= Statement as image ================= */
 let stmtFile = null;
 function plainDate(d){ if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
@@ -1265,6 +1338,7 @@ async function wipeAll(){
 /* ================= Start ================= */
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){
+    if(document.getElementById('calcModal').classList.contains('show')) { calcKey('='); return; }
     if(document.getElementById('payModal').classList.contains('show')) savePay();
     else if(document.getElementById('txModal').classList.contains('show')) saveTx();
     else if(document.getElementById('personModal').classList.contains('show')) savePerson();
