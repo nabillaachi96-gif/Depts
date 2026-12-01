@@ -59,7 +59,7 @@ header h1.greet small{font-size:13px;margin:0 0 -2px}
 #miniBar img{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--gold2)}
 #miniBar .t{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #miniBar .mb-back{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0 2px;display:none}
-#miniBar .mb-net{font-size:13px;font-weight:800;direction:ltr;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px}
+#miniBar .mb-net{font-size:13px;font-weight:800;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px}
 .iconbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:40px;height:40px;border-radius:12px;font-size:19px;cursor:pointer;display:grid;place-items:center}
 
 /* summary */
@@ -68,12 +68,12 @@ header h1.greet small{font-size:13px;margin:0 0 -2px}
 .sum-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sum-box{border-radius:14px;padding:10px 12px}
 .sum-box .lbl{font-size:13px;font-weight:700}
-.sum-box .val{font-size:19px;font-weight:800;direction:ltr;text-align:right}
+.sum-box .val{font-size:19px;font-weight:800;text-align:right}
 .sum-box.me{background:var(--green-bg);color:var(--green)}
 .sum-box.on{background:var(--red-bg);color:var(--red)}
 .net{margin-top:10px;border-radius:14px;padding:12px;text-align:center;background:var(--cream);border:1.5px dashed var(--gold)}
 .net .lbl{font-size:13px;color:var(--muted);font-weight:700}
-.net .val{font-size:26px;font-weight:800;direction:ltr}
+.net .val{font-size:26px;font-weight:800}
 .net .hint{font-size:13px;font-weight:700}
 .pos{color:var(--green)} .neg{color:var(--red)} .zero{color:var(--muted)}
 
@@ -82,7 +82,7 @@ header h1.greet small{font-size:13px;margin:0 0 -2px}
 .cur-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cur-grid div{border-radius:10px;padding:6px 4px;text-align:center}
 .cur-grid .l{font-size:11px;font-weight:700;line-height:1.3}
-.cur-grid .v{font-size:clamp(13px,4.2vw,16px);font-weight:800;direction:ltr;white-space:nowrap;line-height:1.4}
+.cur-grid .v{font-size:clamp(13px,4.2vw,16px);font-weight:800;white-space:nowrap;line-height:1.4}
 .cur-grid .me{background:var(--green-bg);color:var(--green)}
 .cur-grid .on{background:var(--red-bg);color:var(--red)}
 .cur-grid .nt{background:var(--cream);border:1.5px dashed var(--gold)}
@@ -104,6 +104,15 @@ header h1.greet small{font-size:13px;margin:0 0 -2px}
 .curpick button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
 .curpick button.sel{border-color:var(--gold);background:var(--cream);color:var(--ink)}
 .person .amt b + span{margin-bottom:4px;display:block}
+
+/* share */
+.sharepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sharepick button{border:2px solid var(--line);background:var(--field);border-radius:16px;padding:16px 8px;font-weight:800;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sharepick button .i{font-size:30px}
+.sharepick button small{font-size:12px;font-weight:600;color:var(--muted)}
+.sharepick button:active{border-color:var(--gold);background:var(--cream)}
+.imgwrap{max-height:55vh;overflow:auto;border-radius:12px;border:1px solid var(--line);margin-bottom:12px;background:#f4f8fd}
+.imgwrap img{width:100%;display:block}
 
 /* currency tabs */
 .ctabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--sky);padding:3px;border-radius:12px;margin-bottom:8px}
@@ -142,12 +151,12 @@ body.hide-nav .bnav{display:none}
 table.mt{width:100%;border-collapse:collapse;font-size:13px}
 table.mt th{color:var(--muted);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 table.mt td{padding:8px 4px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
-table.mt td.n{direction:ltr;text-align:right}
+table.mt td.n{text-align:right}
 .toprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .toprow:last-child{border-bottom:0}
 .toprow .avatar{width:34px;height:34px;font-size:14px}
 .toprow .nm{flex:1;font-weight:700}
-.toprow .v{font-weight:800;direction:ltr}
+.toprow .v{font-weight:800}
 
 /* toolbar */
 .toolbar{display:flex;gap:8px;margin:16px 0 10px}
@@ -172,8 +181,8 @@ table.mt td.n{direction:ltr;text-align:right}
 .person .info{flex:1;min-width:0}
 .person .name{font-weight:800;font-size:16px;color:var(--text)}
 .person .sub{font-size:12px;color:var(--muted)}
-.person .amt{text-align:left}
-.person .amt b{display:block;font-size:17px;direction:ltr}
+.person .amt{text-align:left;white-space:nowrap}
+.person .amt b{display:block;font-size:17px}
 .person .amt span{font-size:11px;font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 .empty img{width:90px;opacity:.85;border-radius:20px}
@@ -205,7 +214,7 @@ table.mt td.n{direction:ltr;text-align:right}
 .tx .info{flex:1;min-width:0}
 .tx .note{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .date{font-size:12px;color:var(--muted)}
-.tx .v{font-weight:800;direction:ltr;font-size:15px}
+.tx .v{font-weight:800;font-size:15px}
 .tx.me .v{color:var(--green)} .tx.on .v{color:var(--red)}
 .tx.pay .dot{background:var(--sky2);color:var(--ink);font-size:11px}
 .tx.pay .v{color:var(--ink)}
@@ -214,7 +223,7 @@ table.mt td.n{direction:ltr;text-align:right}
 .payinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .payinfo>div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
 .payinfo .l{font-size:12px;color:var(--muted);font-weight:700}
-.payinfo .v{font-size:17px;font-weight:800;direction:ltr}
+.payinfo .v{font-size:17px;font-weight:800}
 .quick{display:flex;gap:6px;margin:-4px 0 12px}
 .quick button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:7px;font-weight:700;font-size:13px;cursor:pointer}
 .section-title{font-weight:800;color:var(--ink);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
@@ -332,7 +341,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
       <button class="btn pay" onclick="openPayForm()">💵 تسديد جزء من الدين</button>
     </div>
     <div class="mini-actions">
-      <button onclick="sharePerson()">💬 واتساب</button>
+      <button onclick="openModal('shareModal')">💬 واتساب</button>
       <button onclick="callPerson()">📞 اتصال</button>
       <button onclick="printPerson()">🖨 طباعة كشف</button>
     </div>
@@ -467,6 +476,32 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
   </div>
 </div>
 
+<!-- ===== Share choice ===== -->
+<div class="modal" id="shareModal" onclick="if(event.target===this)closeModal('shareModal')">
+  <div class="sheet">
+    <h3>💬 إرسال كشف الحساب عبر واتساب</h3>
+    <div class="sharepick">
+      <button onclick="closeModal('shareModal');shareImage()"><span class="i">🖼</span>صورة<small>كشف مرتب بالألوان</small></button>
+      <button onclick="closeModal('shareModal');sharePerson()"><span class="i">📝</span>نص<small>رسالة نصية عادية</small></button>
+    </div>
+    <button class="btn light block" style="margin-top:12px" onclick="closeModal('shareModal')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ===== Image preview ===== -->
+<div class="modal" id="imgModal" onclick="if(event.target===this)closeModal('imgModal')">
+  <div class="sheet">
+    <h3>🖼 صورة كشف الحساب</h3>
+    <div class="imgwrap"><img id="stmtImg" alt="كشف الحساب"></div>
+    <div class="hintbox" id="imgHint" style="display:none">اضغط مطوّلاً على الصورة واختر «حفظ» أو «مشاركة»، ثم أرسلها في واتساب.</div>
+    <div class="row2">
+      <button class="btn green" id="imgShare" onclick="shareImgFile()">📤 مشاركة</button>
+      <button class="btn navy" onclick="saveImgFile()">💾 حفظ</button>
+    </div>
+    <button class="btn light block" style="margin-top:8px" onclick="closeModal('imgModal')">إغلاق</button>
+  </div>
+</div>
+
 <!-- ===== Payment form ===== -->
 <div class="modal" id="payModal" onclick="if(event.target===this)closeModal('payModal')">
   <div class="sheet">
@@ -558,7 +593,7 @@ function estLine(nets, name){
   if(!used.length) return '';
   let tot = 0; CODES.forEach(c=>tot += (nets[c]||0)*rateOf(c)); tot = Math.round(tot);
   const who = tot>0 ? (name?'لك':'لك') : tot<0 ? 'عليك' : '';
-  return `<div class="est"><span>≈ الإجمالي بالدينار (تقديري)</span><b class="${cls(tot)}"><span dir="ltr">${fmt(Math.abs(tot),'DZD')}</span> ${who}</b></div>`;
+  return `<div class="est"><span>≈ الإجمالي بالدينار (تقديري)</span><b class="${cls(tot)}">${fmt(Math.abs(tot),'DZD')} ${who}</b></div>`;
 }
 function saveRate(c, v){
   const n = parseFloat(String(v).replace(',','.'));
@@ -614,12 +649,19 @@ function overall(t){
   const nets = CODES.map(c=>t[c].net);
   return {pos:nets.some(n=>n>0), neg:nets.some(n=>n<0), zero:nets.every(n=>n===0)};
 }
-function fmt(n, c='DZD'){
+/* Numbers are wrapped in a left-to-right isolate (LRI … PDI) so groups like "15 000"
+   never get split or reversed inside Arabic text; the currency follows, read right-to-left. */
+const LRI='\u2066', PDI='\u2069';
+function ltr(s){ return LRI + s + PDI; }
+function rawNum(n){ return Math.abs(Math.round((+n||0)*100)/100).toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' '); }
+function unitOf(c){ return c==='DZD' ? 'دج' : CUR[c].sym; }
+function fmt(n, c='DZD', plus=false){
   n = Math.round((+n||0)*100)/100;
-  const s = n.toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' ');
-  return c==='DZD' ? s+' دج' : CUR[c].sym+' '+s;
+  const sign = n<0 ? '−' : (plus && n>0 ? '+' : '');
+  return ltr(sign + rawNum(n)) + ' ' + unitOf(c);
 }
-function num(n){ n=Math.round((+n||0)*100)/100; return n.toLocaleString('fr-DZ',{maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' '); }
+function fdate(d){ if(!d) return ''; const [y,m,dd]=d.split('-'); return ltr(`${dd}/${m}/${y}`); }
+function num(n){ return ltr((n<0?'−':'') + rawNum(n)); }
 function curBlock(c, me, on, net, name, settleBtn){
   return `<div class="cur">
     <div class="cur-grid">
@@ -689,7 +731,7 @@ function renderHome(){
     return `<div class="person ${c}" onclick="openPerson('${p.id}')">
       <div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div>
       <div class="info"><div class="name">${esc(p.name)}</div>
-        <div class="sub">${(p.tx||[]).length} معاملة${p.phone?' • '+esc(p.phone):''}</div></div>
+        <div class="sub">${(p.tx||[]).length} معاملة${p.phone?' • '+ltr(esc(p.phone)):''}</div></div>
       <div class="amt">${lines || '<b class="zero">✔</b><span class="zero">مُسدَّد</span>'}</div>
     </div>`;
   }).join('');
@@ -701,7 +743,7 @@ function renderPerson(){
   const t = totals(p);
   document.getElementById('ppTitle').textContent = p.name;
   document.getElementById('ppName').textContent = p.name;
-  document.getElementById('ppSub').textContent = [p.phone,p.note].filter(Boolean).join(' • ') || '—';
+  document.getElementById('ppSub').textContent = [p.phone?ltr(p.phone):'',p.note].filter(Boolean).join(' • ') || '—';
   document.getElementById('ppAvatar').textContent = p.name.trim().charAt(0)||'؟';
   const nets = {}; CODES.forEach(c=>nets[c]=t[c].net);
   document.getElementById('ppBox').innerHTML = curTabs(nets, personCur, 'setPersonCur') +
@@ -714,14 +756,14 @@ function renderPerson(){
     <div class="tx pay" onclick="openPayForm('${x.id}')">
       <div class="dot">💵<br>تسديد</div>
       <div class="info"><div class="note">${x.dir==='in'?'سدّد لك':'سددت له'}${x.note?' — '+esc(x.note):''}</div>
-        <div class="date">${esc(x.date||'')}</div></div>
-      <div class="v">− ${fmt(x.amount,x.cur||'DZD')}</div>
+        <div class="date">${fdate(x.date)}</div></div>
+      <div class="v">${fmt(-x.amount, x.cur||'DZD')}</div>
     </div>` : `
     <div class="tx ${x.type}" onclick="openTxForm('${x.type}','${x.id}')">
       <div class="dot">${x.type==='me'?'لي':'عليّ'}</div>
       <div class="info"><div class="note">${esc(x.note) || (x.type==='me'?'لي عنده':'له عندي')}</div>
-        <div class="date">${esc(x.date||'')}</div></div>
-      <div class="v">${x.type==='me'?'+':'−'} ${fmt(x.amount,x.cur||'DZD')}</div>
+        <div class="date">${fdate(x.date)}</div></div>
+      <div class="v">${fmt(x.type==='me'?x.amount:-x.amount, x.cur||'DZD', true)}</div>
     </div>`).join('');
 }
 
@@ -776,13 +818,13 @@ function renderStats(){
 
   const rows = statsData.filter(d=>d.me||d.on).reverse();
   document.getElementById('monthTable').innerHTML = rows.length ? `<table class="mt"><thead><tr><th>الشهر</th><th>لي</th><th>عليّ</th><th>الصافي</th></tr></thead><tbody>${
-    rows.map(d=>{ const n=Math.round((d.me-d.on)*100)/100; return `<tr><td>${monthLabel(d.k)}</td><td class="n">${fmt(d.me,statsCur)}</td><td class="n">${fmt(d.on,statsCur)}</td><td class="n ${cls(n)}">${n<0?'−':''}${fmt(Math.abs(n),statsCur)}</td></tr>`; }).join('')
+    rows.map(d=>{ const n=Math.round((d.me-d.on)*100)/100; return `<tr><td>${monthLabel(d.k)}</td><td class="n">${fmt(d.me,statsCur)}</td><td class="n">${fmt(d.on,statsCur)}</td><td class="n ${cls(n)}">${fmt(n,statsCur)}</td></tr>`; }).join('')
   }</tbody></table>` : '<div class="empty" style="padding:16px">لا توجد معاملات بهذه العملة في هذه الفترة</div>';
 
   const per = {}; tx.forEach(x=>{ per[x.pid]=(per[x.pid]||0)+sgn(x)*x.amount; });
   const top = Object.entries(per).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8);
   document.getElementById('topPeople').innerHTML = top.length ? top.map(([id,n])=>{ const p=getP(id); if(!p) return ''; n=Math.round(n*100)/100;
-    return `<div class="toprow" onclick="openPerson('${id}')"><div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div><div class="nm">${esc(p.name)}</div><div class="v ${cls(n)}">${n<0?'−':n>0?'+':''}${fmt(Math.abs(n),statsCur)}</div></div>`; }).join('')
+    return `<div class="toprow" onclick="openPerson('${id}')"><div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div><div class="nm">${esc(p.name)}</div><div class="v ${cls(n)}">${fmt(n,statsCur,true)}</div></div>`; }).join('')
     : '<div class="empty" style="padding:16px">—</div>';
 }
 function setStatsCur(c){ statsCur=c; renderStats(); }
@@ -815,7 +857,7 @@ function drawChart(){
   s.innerHTML=g;
   s.querySelectorAll('.hit').forEach(r=>{
     const showTip=()=>{ const x=d[+r.dataset.i]; const nt=Math.round((x.me-x.on)*100)/100;
-      tip.innerHTML=`${monthLabel(x.k)}<br>🟢 لي: ${fmt(x.me,statsCur)}<br>🔴 عليّ: ${fmt(x.on,statsCur)}<br>⚖️ الصافي: ${nt<0?'−':''}${fmt(Math.abs(nt),statsCur)}`;
+      tip.innerHTML=`${monthLabel(x.k)}<br>🟢 لي: ${fmt(x.me,statsCur)}<br>🔴 عليّ: ${fmt(x.on,statsCur)}<br>⚖️ الصافي: ${fmt(nt,statsCur)}`;
       tip.style.display='block';
       const rx=+r.getAttribute('x')+(+r.getAttribute('width'))/2 - box.scrollLeft;
       tip.style.left=Math.max(4,Math.min(box.clientWidth-tip.offsetWidth-4, rx-tip.offsetWidth/2))+box.scrollLeft+'px'; tip.style.top='6px';
@@ -1023,6 +1065,118 @@ async function deletePay(){
   Sync.save(p); closeModal('payModal'); renderAll(); toast('تم الحذف');
 }
 
+/* ================= Statement as image ================= */
+let stmtFile = null;
+function plainDate(d){ if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+async function buildStatementImage(p){
+  try{ await Promise.all(['400 30px Cairo','700 30px Cairo','800 30px Cairo','40px "Great Vibes"'].map(f=>document.fonts.load(f))); }catch(e){}
+  const logo = await new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=document.querySelector('header img').src; });
+  const t = totals(p), used = usedCodes(t);
+  const W=1080, PAD=56, ROW=78;
+  const groups = used.map(c=>({c, tx:p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||''))}));
+  let H = 250 + 150 + 40;
+  groups.forEach(g=>{ H += 80 + 56 + g.tx.length*ROW + 30 + 170 + 50; });
+  H += 130;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px Cairo, sans-serif`;
+  const T=(str,px,py,font,color,align='right',dir='rtl')=>{ x.font=font; x.fillStyle=color; x.textAlign=align; x.direction=dir; x.fillText(str,px,py); };
+  const RR=(px,py,w,h,r,fill,stroke)=>{ x.beginPath(); x.roundRect(px,py,w,h,r); if(fill){x.fillStyle=fill;x.fill();} if(stroke){x.strokeStyle=stroke;x.lineWidth=3;x.setLineDash(stroke==='#c99a3c'?[10,8]:[]);x.stroke();x.setLineDash([]);} };
+  // amount = unit on the left, number on the right (reads right-to-left as "number then unit");
+  // drawn as two pieces so Arabic "دج" never disturbs the digit order
+  const TA=(n,c,plus,px,py,font,color,align)=>{
+    n=Math.round((+n||0)*100)/100; const numS=(n<0?'−':(plus&&n>0?'+':''))+rawNum(n), u=unitOf(c);
+    x.font=font; x.direction='ltr'; const wn=x.measureText(numS).width, wu=x.measureText(u).width, gap=12, tot=wn+gap+wu;
+    const left = align==='left' ? px : align==='center' ? px-tot/2 : px-tot;
+    x.fillStyle=color; x.textAlign='left';
+    x.fillText(u,left,py); x.fillText(numS,left+wu+gap,py);
+  };
+  const NAVY='#1e3a7b', GOLD='#c99a3c', GOLD2='#e9c977', GREEN='#1f9d55', RED='#d64045', MUTED='#6b7a99', TEXT='#1b2540';
+  // background
+  x.fillStyle='#f4f8fd'; x.fillRect(0,0,W,H);
+  // header
+  const g1=x.createLinearGradient(0,0,W,250); g1.addColorStop(0,NAVY); g1.addColorStop(1,'#2c5299');
+  x.fillStyle=g1; x.fillRect(0,0,W,230); x.fillStyle=GOLD; x.fillRect(0,230,W,8);
+  if(logo){ x.save(); x.beginPath(); x.roundRect(W-PAD-140,45,140,140,30); x.clip(); x.drawImage(logo,W-PAD-140,45,140,140); x.restore(); x.strokeStyle=GOLD2; x.lineWidth=4; x.beginPath(); x.roundRect(W-PAD-140,45,140,140,30); x.stroke(); }
+  T('كشف حساب', W-PAD-170, 115, F(800,58), '#fff');
+  T('دفتر الديون', W-PAD-170, 165, F(600,32), GOLD2);
+  T(plainDate(today()), PAD, 125, F(700,32), '#fff', 'left', 'ltr');
+  // person card
+  let y=270;
+  RR(PAD,y,W-2*PAD,130,26,'#fff');
+  T(p.name, W-PAD-36, y+68, F(800,46), TEXT);
+  if(p.phone) T(p.phone, W-PAD-36, y+108, F(600,28), MUTED, 'right', 'ltr');
+  T(`${p.tx.length} معاملة`, PAD+36, y+80, F(700,28), MUTED, 'left');
+  y += 170;
+  groups.forEach(({c,tx})=>{
+    // section title
+    x.fillStyle=GOLD; x.beginPath(); x.roundRect(W-PAD-10,y+20,10,40,5); x.fill();
+    T(`${CUR[c].name} (${unitOf(c)})`, W-PAD-28, y+54, F(800,36), NAVY);
+    y += 80;
+    // table head
+    RR(PAD,y,W-2*PAD,56,14,'#e8f0fb');
+    T('التاريخ', W-PAD-28, y+38, F(700,26), MUTED);
+    T('البيان', W-PAD-260, y+38, F(700,26), MUTED);
+    T('المبلغ', PAD+28, y+38, F(700,26), MUTED, 'left');
+    y += 56;
+    tx.forEach((r,i)=>{
+      if(i%2) { x.fillStyle='#fff'; x.fillRect(PAD,y,W-2*PAD,ROW); }
+      else { x.fillStyle='#fbfcfe'; x.fillRect(PAD,y,W-2*PAD,ROW); }
+      let label, amt, col;
+      if(r.type==='pay'){ label=(r.dir==='in'?'سدّد لي':'سددتُ له')+(r.note?' — '+r.note:''); amt=-r.amount; col=NAVY; }
+      else { label = r.note || (r.type==='me'?'لي عنده':'له عندي'); amt = r.type==='me'? r.amount : -r.amount; col = r.type==='me'?GREEN:RED; }
+      if(label.length>30) label = label.slice(0,29)+'…';
+      T(plainDate(r.date), W-PAD-28, y+50, F(600,26), MUTED, 'right', 'ltr');
+      T((r.type==='pay'?'💵 ':'')+label, W-PAD-260, y+50, F(600,29), TEXT);
+      TA(amt,c,r.type!=='pay', PAD+28, y+50, F(800,31), col, 'left');
+      y += ROW;
+    });
+    x.strokeStyle='#e3e9f4'; x.lineWidth=2; x.beginPath(); x.moveTo(PAD,y); x.lineTo(W-PAD,y); x.stroke();
+    y += 30;
+    // summary boxes
+    const bw=(W-2*PAD-40)/3, s=t[c];
+    const boxes=[['لي عنده',s.me,'#e4f6ec',GREEN],['له عندي',s.on,'#fde8e9',RED],['الصافي',Math.abs(s.net),'#fbf6ec',s.net>0?GREEN:s.net<0?RED:MUTED]];
+    boxes.forEach((b,i)=>{
+      const bx = W-PAD-(i+1)*bw-i*20;
+      RR(bx,y,bw,130,22,b[2], i===2?GOLD:null);
+      T(b[0], bx+bw/2, y+48, F(700,27), i===2?MUTED:b[3], 'center');
+      TA(b[1],c,false, bx+bw/2, y+100, F(800,36), b[3], 'center');
+    });
+    y += 150;
+    const hint = s.net>0 ? `${p.name} مدين لك` : s.net<0 ? `أنت مدين لـ ${p.name}` : 'الحساب متعادل';
+    T(hint, W/2, y+20, F(800,30), s.net>0?GREEN:s.net<0?RED:MUTED, 'center');
+    y += 70;
+  });
+  // footer
+  x.strokeStyle=GOLD2; x.lineWidth=2; x.beginPath(); x.moveTo(PAD,y); x.lineTo(W-PAD,y); x.stroke();
+  T('دفتر الديون 🦋', W-PAD, y+60, F(700,28), MUTED);
+  x.font='48px "Great Vibes", cursive'; x.fillStyle=GOLD; x.textAlign='left'; x.direction='ltr'; x.fillText('Nabil', PAD, y+70);
+  return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
+async function shareImage(){
+  const p = getP(currentId); if(!p) return;
+  if(!(p.tx||[]).length){ toast('لا توجد معاملات'); return; }
+  toast('جاري تجهيز الصورة...');
+  const blob = await buildStatementImage(p);
+  if(!blob){ toast('تعذر إنشاء الصورة'); return; }
+  stmtFile = new File([blob], `كشف-${p.name}-${today()}.png`, {type:'image/png'});
+  document.getElementById('stmtImg').src = URL.createObjectURL(blob);
+  let canShare=false; try{ canShare = !!(navigator.canShare && navigator.canShare({files:[stmtFile]})); }catch(e){}
+  document.getElementById('imgShare').style.display = canShare ? '' : 'none';
+  document.getElementById('imgHint').style.display = canShare ? 'none' : 'block';
+  openModal('imgModal');
+}
+async function shareImgFile(){
+  if(!stmtFile) return;
+  try{ await navigator.share({files:[stmtFile], title:'كشف حساب'}); }
+  catch(e){ if(e && e.name!=='AbortError') toast('تعذرت المشاركة، احفظ الصورة وأرسلها'); }
+}
+function saveImgFile(){
+  if(!stmtFile) return;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(stmtFile); a.download=stmtFile.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('تم حفظ الصورة ✔');
+}
+
 /* ================= Share / call / print ================= */
 function statementText(p){
   const t = totals(p);
@@ -1032,7 +1186,7 @@ function statementText(p){
     s += `\n— ${CUR[c].flag} *${CUR[c].name}* —\n`;
     p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{
       const lbl = x.type==='pay' ? (x.dir==='in'?'💵 سدّدتَ لي':'💵 سدّدتُ لك') : (x.type==='me'?'🟢 لي':'🔴 عليّ');
-      s += `${x.date} | ${lbl} ${fmt(x.amount,c)}${x.note?' — '+x.note:''}\n`;
+      s += `${fdate(x.date)} | ${lbl} ${fmt(x.amount,c)}${x.note?' — '+x.note:''}\n`;
     });
     const n = t[c].net;
     s += n>0 ? `✅ الصافي: ${fmt(n,c)} لي عندك\n` : n<0 ? `✅ الصافي: ${fmt(-n,c)} لك عندي\n` : `✅ متعادل\n`;
@@ -1057,8 +1211,8 @@ function printPerson(){
   const tables = usedCodes(t).map(c=>{
     const rows = p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>
       x.type==='pay'
-      ? `<tr><td>${esc(x.date)}</td><td>تسديد${x.note?' — '+esc(x.note):''}</td><td>${x.dir==='in'?'− '+fmt(x.amount,c):''}</td><td>${x.dir==='out'?'− '+fmt(x.amount,c):''}</td></tr>`
-      : `<tr><td>${esc(x.date)}</td><td>${esc(x.note)}</td><td>${x.type==='me'?fmt(x.amount,c):''}</td><td>${x.type==='on'?fmt(x.amount,c):''}</td></tr>`).join('');
+      ? `<tr><td>${fdate(x.date)}</td><td>تسديد${x.note?' — '+esc(x.note):''}</td><td>${x.dir==='in'?fmt(-x.amount,c):''}</td><td>${x.dir==='out'?fmt(-x.amount,c):''}</td></tr>`
+      : `<tr><td>${fdate(x.date)}</td><td>${esc(x.note)}</td><td>${x.type==='me'?fmt(x.amount,c):''}</td><td>${x.type==='on'?fmt(x.amount,c):''}</td></tr>`).join('');
     const n=t[c].net;
     return `<h3 style="color:#1e3a7b;margin:18px 0 0">${CUR[c].name} (${CUR[c].sym})</h3>
     <table><thead><tr><th>التاريخ</th><th>البيان</th><th>لي عنده</th><th>له عندي</th></tr></thead><tbody>${rows}</tbody>
@@ -1068,7 +1222,7 @@ function printPerson(){
   document.getElementById('printArea').innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #c99a3c;padding-bottom:10px">
       <img src="icon-96.png" style="width:60px;border-radius:12px"><div><h2 style="margin:0;color:#1e3a7b">دفتر الديون — كشف حساب</h2>
-      <div>الاسم: <b>${esc(p.name)}</b> ${p.phone?'• الهاتف: '+esc(p.phone):''} • التاريخ: ${today()}</div></div></div>
+      <div>الاسم: <b>${esc(p.name)}</b> ${p.phone?'• الهاتف: '+ltr(esc(p.phone)):''} • التاريخ: ${fdate(today())}</div></div></div>
     ${tables}
     <div style="display:flex;justify-content:space-between;margin-top:50px"><div>توقيع الطرف الأول: ............</div><div>توقيع الطرف الثاني: ............</div></div>`;
   setTimeout(()=>window.print(),100);
