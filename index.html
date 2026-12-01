@@ -207,6 +207,16 @@ table.mt td.n{direction:ltr;text-align:right}
 .tx .date{font-size:12px;color:var(--muted)}
 .tx .v{font-weight:800;direction:ltr;font-size:15px}
 .tx.me .v{color:var(--green)} .tx.on .v{color:var(--red)}
+.tx.pay .dot{background:var(--sky2);color:var(--ink);font-size:11px}
+.tx.pay .v{color:var(--ink)}
+.tx.pay{border-right:3px solid var(--gold)}
+.btn.pay{background:var(--card);color:var(--ink);border:1.5px solid var(--gold);grid-column:1/-1}
+.payinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.payinfo>div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.payinfo .l{font-size:12px;color:var(--muted);font-weight:700}
+.payinfo .v{font-size:17px;font-weight:800;direction:ltr}
+.quick{display:flex;gap:6px;margin:-4px 0 12px}
+.quick button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:7px;font-weight:700;font-size:13px;cursor:pointer}
 .section-title{font-weight:800;color:var(--ink);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
 .section-title::before{content:"";width:5px;height:18px;background:var(--gold);border-radius:3px}
 
@@ -319,6 +329,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
     <div class="actions">
       <button class="btn green" onclick="openTxForm('me')">＋ لي عنده</button>
       <button class="btn red" onclick="openTxForm('on')">＋ له عندي</button>
+      <button class="btn pay" onclick="openPayForm()">💵 تسديد جزء من الدين</button>
     </div>
     <div class="mini-actions">
       <button onclick="sharePerson()">💬 واتساب</button>
@@ -359,13 +370,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
     <div class="summary" style="margin-top:12px">
       <div id="stTabs"></div>
       <div class="sum-row">
-        <div class="sum-box me"><div class="lbl">لي (أعطيت)</div><div class="val" id="stMe">0</div></div>
-        <div class="sum-box on"><div class="lbl">عليّ (أخذت)</div><div class="val" id="stOn">0</div></div>
+        <div class="sum-box me"><div class="lbl">ديون جديدة لي</div><div class="val" id="stMe">0</div></div>
+        <div class="sum-box on"><div class="lbl">ديون جديدة عليّ</div><div class="val" id="stOn">0</div></div>
       </div>
       <div class="net"><div class="lbl">صافي الفترة</div><div class="val" id="stNet">0</div><div class="hint" id="stHint"></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">عدد المعاملات</div><div class="v" id="stCount">0</div></div>
         <div class="kpi"><div class="l">عدد الأشخاص</div><div class="v" id="stPeople">0</div></div>
+        <div class="kpi"><div class="l">💵 سُدِّد لي</div><div class="v pos" id="stPin">0</div></div>
+        <div class="kpi"><div class="l">💵 سدّدتُ</div><div class="v neg" id="stPout">0</div></div>
       </div>
     </div>
 
@@ -454,6 +467,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
   </div>
 </div>
 
+<!-- ===== Payment form ===== -->
+<div class="modal" id="payModal" onclick="if(event.target===this)closeModal('payModal')">
+  <div class="sheet">
+    <h3 id="pyTitle">💵 تسديد جزء من الدين</h3>
+    <div class="typeswitch">
+      <button class="me" id="pyIn" onclick="setPayDir('in')">⬇ استلمت منه<small>يُخصم من «لي عنده»</small></button>
+      <button class="on" id="pyOut" onclick="setPayDir('out')">⬆ دفعت له<small>يُخصم من «له عندي»</small></button>
+    </div>
+    <div class="field"><label>العملة</label><div class="curpick" id="pyCur"></div></div>
+    <div class="payinfo">
+      <div><div class="l">الدين الحالي</div><div class="v" id="pyNow">0</div></div>
+      <div><div class="l">المتبقي بعد التسديد</div><div class="v" id="pyAfter">0</div></div>
+    </div>
+    <div class="field"><label>المبلغ المسدَّد *</label><input id="pyAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0" oninput="payPreview()"></div>
+    <div class="quick">
+      <button type="button" onclick="payQuick(.25)">الربع</button>
+      <button type="button" onclick="payQuick(.5)">النصف</button>
+      <button type="button" onclick="payQuick(1)">الكل</button>
+    </div>
+    <div class="field"><label>ملاحظة</label><input id="pyNote" placeholder="مثال: دفعة نقداً، تحويل بريدي..."></div>
+    <div class="field"><label>التاريخ</label><input id="pyDate" type="date"></div>
+    <div class="row2">
+      <button class="btn gold" onclick="savePay()">حفظ التسديد</button>
+      <button class="btn light" onclick="closeModal('payModal')">إلغاء</button>
+    </div>
+    <button class="btn block" id="pyDelete" style="background:none;color:var(--red);margin-top:8px;display:none" onclick="deletePay()">🗑 حذف التسديد</button>
+  </div>
+</div>
+
 <!-- ===== Transaction form ===== -->
 <div class="modal" id="txModal" onclick="if(event.target===this)closeModal('txModal')">
   <div class="sheet">
@@ -462,10 +504,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 10px}
       <button class="me" onclick="setTxType('me')">🟢 لي عنده<small>أعطيته / يدين لي</small></button>
       <button class="on" onclick="setTxType('on')">🔴 له عندي<small>أخذت منه / أدين له</small></button>
     </div>
-    <div class="hintbox">💡 عند التسديد: إذا ردّ لك مالاً سجّله في «له عندي»، وإذا رددت له مالاً سجّله في «لي عنده».</div>
+    <div class="hintbox">💡 لتسجيل تسديد جزء من الدين استعمل زر «💵 تسديد جزء من الدين» في صفحة الشخص.</div>
     <div class="field"><label>العملة</label><div class="curpick" id="tfCur"></div></div>
     <div class="field"><label>المبلغ *</label><input id="tfAmount" class="amount-input" type="number" inputmode="decimal" placeholder="0"></div>
-    <div class="field"><label>البيان / ملاحظة</label><input id="tfNote" placeholder="مثال: سلفة، تسديد جزء..."></div>
+    <div class="field"><label>البيان / ملاحظة</label><input id="tfNote" placeholder="مثال: سلفة، ثمن سلعة..."></div>
     <div class="field"><label>التاريخ</label><input id="tfDate" type="date"></div>
     <div class="row2">
       <button class="btn gold" onclick="saveTx()">حفظ</button>
@@ -558,10 +600,15 @@ function ask(msg){
 /* ================= Calculations ================= */
 function totals(p){
   const r = {}; CODES.forEach(c=>r[c]={me:0,on:0,net:0,n:0});
-  (p.tx||[]).forEach(t=>{ const c = CUR[t.cur]?t.cur:'DZD'; const x=r[c]; x.n++; if(t.type==='me') x.me+=+t.amount; else x.on+=+t.amount; });
+  (p.tx||[]).forEach(t=>{ const c = CUR[t.cur]?t.cur:'DZD'; const x=r[c]; x.n++;
+    if(t.type==='me') x.me+=+t.amount;
+    else if(t.type==='on') x.on+=+t.amount;
+    else if(t.type==='pay'){ if(t.dir==='in') x.me-=+t.amount; else x.on-=+t.amount; } });
+  CODES.forEach(c=>{ const x=r[c]; x.me=Math.round(x.me*100)/100; x.on=Math.round(x.on*100)/100; });
   CODES.forEach(c=>{ const x=r[c]; x.net=Math.round((x.me-x.on)*100)/100; });
   return r;
 }
+function sgn(x){ return x.type==='me' ? 1 : x.type==='on' ? -1 : (x.dir==='in' ? -1 : 1); }
 function usedCodes(t){ return CODES.filter(c=>t[c].n>0); }
 function overall(t){
   const nets = CODES.map(c=>t[c].net);
@@ -663,7 +710,13 @@ function renderPerson(){
   const tx = [...(p.tx||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || b.id.localeCompare(a.id));
   const box = document.getElementById('txList');
   if(!tx.length){ box.innerHTML = `<div class="empty"><p>لا توجد معاملات بعد.<br>أضف ما لك عنده أو ما له عندك.</p></div>`; return; }
-  box.innerHTML = tx.map(x=>`
+  box.innerHTML = tx.map(x=> x.type==='pay' ? `
+    <div class="tx pay" onclick="openPayForm('${x.id}')">
+      <div class="dot">💵<br>تسديد</div>
+      <div class="info"><div class="note">${x.dir==='in'?'سدّد لك':'سددت له'}${x.note?' — '+esc(x.note):''}</div>
+        <div class="date">${esc(x.date||'')}</div></div>
+      <div class="v">− ${fmt(x.amount,x.cur||'DZD')}</div>
+    </div>` : `
     <div class="tx ${x.type}" onclick="openTxForm('${x.type}','${x.id}')">
       <div class="dot">${x.type==='me'?'لي':'عليّ'}</div>
       <div class="info"><div class="note">${esc(x.note) || (x.type==='me'?'لي عنده':'له عندي')}</div>
@@ -698,17 +751,19 @@ function renderStats(){
   document.querySelectorAll('#periodChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.p===period));
   const inP = allTx().filter(x=>x.date>=f && x.date<=t);
   const nets = {}; CODES.forEach(c=>nets[c]=0);
-  inP.forEach(x=>nets[x.cur]+= x.type==='me'?+x.amount:-x.amount);
+  inP.forEach(x=>nets[x.cur]+= sgn(x)*x.amount);
   CODES.forEach(c=>nets[c]=Math.round(nets[c]*100)/100);
   document.getElementById('stTabs').innerHTML = curTabs(nets, statsCur, 'setStatsCur');
   const tx = inP.filter(x=>x.cur===statsCur);
-  let me=0,on=0; tx.forEach(x=>{ if(x.type==='me') me+=+x.amount; else on+=+x.amount; });
-  const net = Math.round((me-on)*100)/100;
+  let me=0,on=0,pin=0,pout=0; tx.forEach(x=>{ if(x.type==='me') me+=+x.amount; else if(x.type==='on') on+=+x.amount; else if(x.dir==='in') pin+=+x.amount; else pout+=+x.amount; });
+  const net = Math.round((me-on-pin+pout)*100)/100;
+  document.getElementById('stPin').textContent = fmt(pin,statsCur);
+  document.getElementById('stPout').textContent = fmt(pout,statsCur);
   document.getElementById('stMe').textContent = fmt(me,statsCur);
   document.getElementById('stOn').textContent = fmt(on,statsCur);
   const nv=document.getElementById('stNet'); nv.textContent=fmt(Math.abs(net),statsCur); nv.className='val '+cls(net);
   const nh=document.getElementById('stHint');
-  nh.textContent = net>0?'🟢 أعطيت أكثر مما أخذت في هذه الفترة':net<0?'🔴 أخذت أكثر مما أعطيت في هذه الفترة':'✔ متعادل في هذه الفترة';
+  nh.textContent = net>0?'🟢 الفترة لصالحك بعد احتساب التسديدات':net<0?'🔴 الفترة عليك بعد احتساب التسديدات':'✔ متعادل في هذه الفترة';
   nh.className='hint '+cls(net);
   document.getElementById('stCount').textContent = tx.length;
   document.getElementById('stPeople').textContent = new Set(tx.map(x=>x.pid)).size;
@@ -716,7 +771,7 @@ function renderStats(){
   // months in range
   const months=[]; let y=+f.slice(0,4), m=+f.slice(5,7); const ey=+t.slice(0,4), em=+t.slice(5,7);
   while(y<ey || (y===ey && m<=em)){ months.push(`${y}-${String(m).padStart(2,'0')}`); m++; if(m>12){m=1;y++;} if(months.length>120) break; }
-  statsData = months.map(k=>{ let a=0,b=0; tx.forEach(x=>{ if(x.date.slice(0,7)===k){ if(x.type==='me') a+=+x.amount; else b+=+x.amount; } }); return {k,me:a,on:b}; });
+  statsData = months.map(k=>{ let a=0,b=0; tx.forEach(x=>{ if(x.date.slice(0,7)===k){ if(x.type==='me') a+=+x.amount; else if(x.type==='on') b+=+x.amount; } }); return {k,me:a,on:b}; });
   drawChart();
 
   const rows = statsData.filter(d=>d.me||d.on).reverse();
@@ -724,7 +779,7 @@ function renderStats(){
     rows.map(d=>{ const n=Math.round((d.me-d.on)*100)/100; return `<tr><td>${monthLabel(d.k)}</td><td class="n">${fmt(d.me,statsCur)}</td><td class="n">${fmt(d.on,statsCur)}</td><td class="n ${cls(n)}">${n<0?'−':''}${fmt(Math.abs(n),statsCur)}</td></tr>`; }).join('')
   }</tbody></table>` : '<div class="empty" style="padding:16px">لا توجد معاملات بهذه العملة في هذه الفترة</div>';
 
-  const per = {}; tx.forEach(x=>{ per[x.pid]=(per[x.pid]||0)+(x.type==='me'?+x.amount:-x.amount); });
+  const per = {}; tx.forEach(x=>{ per[x.pid]=(per[x.pid]||0)+sgn(x)*x.amount; });
   const top = Object.entries(per).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8);
   document.getElementById('topPeople').innerHTML = top.length ? top.map(([id,n])=>{ const p=getP(id); if(!p) return ''; n=Math.round(n*100)/100;
     return `<div class="toprow" onclick="openPerson('${id}')"><div class="avatar">${esc(p.name.trim().charAt(0)||'؟')}</div><div class="nm">${esc(p.name)}</div><div class="v ${cls(n)}">${n<0?'−':n>0?'+':''}${fmt(Math.abs(n),statsCur)}</div></div>`; }).join('')
@@ -907,8 +962,65 @@ async function settleCur(c){
   if(n===0){ toast('الحساب متعادل أصلاً'); return; }
   const msg = n>0 ? `تسجيل أن ${p.name} سدّد لك ${fmt(n,c)}؟` : `تسجيل أنك سددت لـ ${p.name} ${fmt(-n,c)}؟`;
   if(!(await ask(msg))) return;
-  p.tx.push({id:uid(), type: n>0?'on':'me', cur:c, amount:Math.abs(n), note:'تصفية الحساب ('+CUR[c].name+')', date:today()});
+  const t = totals(p)[c];
+  if(t.me>0) p.tx.push({id:uid(), type:'pay', dir:'in',  cur:c, amount:t.me, note:'تصفية الحساب', date:today()});
+  if(t.on>0) p.tx.push({id:uid(), type:'pay', dir:'out', cur:c, amount:t.on, note:'تصفية الحساب', date:today()});
   Sync.save(p); renderAll(); toast('تمت تصفية حساب '+CUR[c].name+' ✔');
+}
+
+/* ================= Partial payments ================= */
+let payDir='in', payCur='DZD', editPayId=null;
+function payRemaining(){
+  const p = getP(currentId); const t = totals(p)[payCur];
+  let rem = payDir==='in' ? t.me : t.on;
+  if(editPayId){ const x = p.tx.find(z=>z.id===editPayId); if(x && x.dir===payDir && (x.cur||'DZD')===payCur) rem += +x.amount; }
+  return Math.round(rem*100)/100;
+}
+function payPreview(){
+  const rem = payRemaining(); const a = +document.getElementById('pyAmount').value || 0;
+  document.getElementById('pyNow').textContent = fmt(Math.max(rem,0), payCur);
+  const after = Math.round((rem-a)*100)/100;
+  const e = document.getElementById('pyAfter'); e.textContent = fmt(Math.max(after,0), payCur);
+  e.className = 'v ' + (after<0 ? 'neg' : after===0 ? 'zero' : (payDir==='in'?'pos':'neg'));
+  if(after<0) e.textContent = 'أكبر من الدين!';
+}
+function setPayDir(d){ payDir=d; document.getElementById('pyIn').classList.toggle('sel',d==='in'); document.getElementById('pyOut').classList.toggle('sel',d==='out'); payPreview(); }
+function setPayCur(c){ payCur=c; curPicker('pyCur',c,'setPayCur'); payPreview(); }
+function payQuick(f){ const rem=payRemaining(); if(rem<=0){ toast('لا يوجد دين في هذا الاتجاه'); return; } document.getElementById('pyAmount').value = Math.round(rem*f*100)/100; payPreview(); }
+function openPayForm(id){
+  const p = getP(currentId); if(!p) return;
+  editPayId = id || null;
+  const x = id ? p.tx.find(z=>z.id===id) : null;
+  payCur = x ? (x.cur||'DZD') : personCur;
+  const t = totals(p)[payCur];
+  payDir = x ? x.dir : (t.me>0 && t.net>=0 ? 'in' : t.on>0 ? 'out' : 'in');
+  curPicker('pyCur', payCur, 'setPayCur');
+  document.getElementById('pyTitle').textContent = x ? '✏️ تعديل التسديد' : `💵 تسديد مع ${p.name}`;
+  document.getElementById('pyAmount').value = x ? x.amount : '';
+  document.getElementById('pyNote').value = x?.note || '';
+  document.getElementById('pyDate').value = x?.date || today();
+  document.getElementById('pyDelete').style.display = x ? 'block' : 'none';
+  setPayDir(payDir);
+  openModal('payModal');
+  setTimeout(()=>document.getElementById('pyAmount').focus(),200);
+}
+function savePay(){
+  const p = getP(currentId);
+  const a = +document.getElementById('pyAmount').value;
+  if(!(a>0)){ toast('أدخل مبلغاً صحيحاً'); return; }
+  const rem = payRemaining();
+  if(rem<=0){ toast(payDir==='in' ? 'ليس لك دين عنده بهذه العملة' : 'ليس عليك دين له بهذه العملة'); return; }
+  if(a>rem+0.001){ toast('المبلغ أكبر من الدين ('+fmt(rem,payCur)+')'); return; }
+  const data = {type:'pay', dir:payDir, cur:payCur, amount:a, note:document.getElementById('pyNote').value.trim(), date:document.getElementById('pyDate').value || today()};
+  if(editPayId) Object.assign(p.tx.find(z=>z.id===editPayId), data); else p.tx.push({id:uid(), ...data});
+  personCur = payCur; Sync.save(p); closeModal('payModal'); renderAll();
+  const left = Math.round((rem-a)*100)/100;
+  toast(left>0 ? 'تم الخصم ✔ المتبقي '+fmt(left,payCur) : 'تم تسديد الدين كاملاً ✔');
+}
+async function deletePay(){
+  if(!(await ask('حذف هذا التسديد؟ سيرجع المبلغ إلى الدين.'))) return;
+  const p = getP(currentId); p.tx = p.tx.filter(z=>z.id!==editPayId);
+  Sync.save(p); closeModal('payModal'); renderAll(); toast('تم الحذف');
 }
 
 /* ================= Share / call / print ================= */
@@ -919,7 +1031,8 @@ function statementText(p){
   used.forEach(c=>{
     s += `\n— ${CUR[c].flag} *${CUR[c].name}* —\n`;
     p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{
-      s += `${x.date} | ${x.type==='me'?'🟢 لي':'🔴 عليّ'} ${fmt(x.amount,c)}${x.note?' — '+x.note:''}\n`;
+      const lbl = x.type==='pay' ? (x.dir==='in'?'💵 سدّدتَ لي':'💵 سدّدتُ لك') : (x.type==='me'?'🟢 لي':'🔴 عليّ');
+      s += `${x.date} | ${lbl} ${fmt(x.amount,c)}${x.note?' — '+x.note:''}\n`;
     });
     const n = t[c].net;
     s += n>0 ? `✅ الصافي: ${fmt(n,c)} لي عندك\n` : n<0 ? `✅ الصافي: ${fmt(-n,c)} لك عندي\n` : `✅ متعادل\n`;
@@ -943,11 +1056,13 @@ function printPerson(){
   const p = getP(currentId); const t = totals(p);
   const tables = usedCodes(t).map(c=>{
     const rows = p.tx.filter(x=>(x.cur||'DZD')===c).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>
-      `<tr><td>${esc(x.date)}</td><td>${esc(x.note)}</td><td>${x.type==='me'?fmt(x.amount,c):''}</td><td>${x.type==='on'?fmt(x.amount,c):''}</td></tr>`).join('');
+      x.type==='pay'
+      ? `<tr><td>${esc(x.date)}</td><td>تسديد${x.note?' — '+esc(x.note):''}</td><td>${x.dir==='in'?'− '+fmt(x.amount,c):''}</td><td>${x.dir==='out'?'− '+fmt(x.amount,c):''}</td></tr>`
+      : `<tr><td>${esc(x.date)}</td><td>${esc(x.note)}</td><td>${x.type==='me'?fmt(x.amount,c):''}</td><td>${x.type==='on'?fmt(x.amount,c):''}</td></tr>`).join('');
     const n=t[c].net;
     return `<h3 style="color:#1e3a7b;margin:18px 0 0">${CUR[c].name} (${CUR[c].sym})</h3>
     <table><thead><tr><th>التاريخ</th><th>البيان</th><th>لي عنده</th><th>له عندي</th></tr></thead><tbody>${rows}</tbody>
-    <tfoot><tr><th colspan="2">المجموع</th><th>${fmt(t[c].me,c)}</th><th>${fmt(t[c].on,c)}</th></tr>
+    <tfoot><tr><th colspan="2">المتبقي</th><th>${fmt(t[c].me,c)}</th><th>${fmt(t[c].on,c)}</th></tr>
     <tr><th colspan="4" style="color:${n>0?'#1f9d55':n<0?'#d64045':'#555'}">الصافي: ${fmt(Math.abs(n),c)} — ${netHint(n,p.name)}</th></tr></tfoot></table>`;
   }).join('');
   document.getElementById('printArea').innerHTML = `
@@ -996,7 +1111,8 @@ async function wipeAll(){
 /* ================= Start ================= */
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){
-    if(document.getElementById('txModal').classList.contains('show')) saveTx();
+    if(document.getElementById('payModal').classList.contains('show')) savePay();
+    else if(document.getElementById('txModal').classList.contains('show')) saveTx();
     else if(document.getElementById('personModal').classList.contains('show')) savePerson();
   }
 });
